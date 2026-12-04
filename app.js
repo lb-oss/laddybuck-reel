@@ -292,10 +292,8 @@
   // ---------- Bio / Contact ----------
   function renderPage(which) {
     const d = state.data;
-    const clients = [...new Set(d.tracks.map((t) => t.client))].join(" · ");
     const body = which === "bio"
-      ? `<p>Editor and post-producer cutting docuseries, live events, music and commercial work, from Olympic docuseries for CBC Sports to TIFF's 2026 festival wrap-up and the Canadian Songwriters Hall of Fame on Prime Video.</p>
-         <div class="clients">${esc(clients)}</div>`
+      ? `<p>Editor and post-producer cutting docuseries, live events, music and commercial work, from Olympic docuseries for CBC Sports to TIFF's 2026 festival wrap-up and the Canadian Songwriters Hall of Fame on Prime Video.</p>`
       : `<p>For edit, post-production and colour enquiries:</p>
          <p><a href="mailto:${esc(d.email)}">${esc(d.email)}</a></p>`;
     // Contact plays the laddybuck.me desktop background behind the card.
@@ -318,7 +316,10 @@
     $("grid").hidden = page || view !== "grid";
     $("page").hidden = !page;
     $("stage").style.display = view === "list" && !page ? "none" : "";
-    document.querySelector(".splitter").style.display = view === "list" && !page ? "none" : "";
+    document.querySelector(".splitter").style.display = (view === "list" && !page) || page ? "none" : "";
+    // Bio and Contact fill the whole area: no video list underneath.
+    $("list").style.display = page ? "none" : "";
+    document.body.classList.toggle("page-mode", page);
     if (view === "flow") renderFlow();
     if (view === "grid") renderGrid();
   }
