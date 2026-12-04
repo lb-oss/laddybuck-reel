@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&display=swap">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Samuel Iannicelli — laddybuck</title>
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+<div class="intro" id="intro" role="status" aria-label="Loading Laddybuck Inc.">
+  <svg class="lb-corners" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M40,54 H68 M54,40 V68"/><path d="M1532,54 H1560 M1546,40 V68"/>
+    <path d="M40,846 H68 M54,832 V860"/><path d="M1532,846 H1560 M1546,832 V860"/>
+  </svg>
+  <span class="lb-dot l" aria-hidden="true"></span><span class="lb-dot r" aria-hidden="true"></span>
+  <div class="lb-center">
+    <svg class="lb-mark" viewBox="-4 -4 566 232" aria-hidden="true">
+      <defs>
+        <mask id="lbGlasses" maskUnits="userSpaceOnUse" x="-20" y="-20" width="600" height="270">
+          <rect x="-20" y="-20" width="600" height="270" fill="white"/>
+          <g class="lb-specs" fill="none" stroke="black" stroke-width="7.5" stroke-linecap="round">
+            <circle pathLength="1" cx="374.5" cy="89" r="30.5"/><circle pathLength="1" cx="458" cy="89" r="30.5"/>
+            <path pathLength="1" d="M403,80 Q416,70 429,80"/><path pathLength="1" d="M344,82 L336,81"/><path pathLength="1" d="M488.5,82 L500,81"/>
+          </g>
+        </mask>
+      </defs>
+      <g fill="#F2F2EE" mask="url(#lbGlasses)">
+        <path class="lb-L" d="M4,0 H175 Q179,0 179,4 V90 Q179,94 183,94 H265 Q269,94 269,98 V218 Q269,222 265,222 H4 Q0,222 0,218 V4 Q0,0 4,0 Z"/>
+        <path class="lb-B" d="M293,0 H437 A59,59 0 0 1 489.95,85.03 A68,68 0 1 1 488,221 H293 Q289,222 289,218 V4 Q289,0 293,0 Z"/>
+      </g>
+    </svg>
+    <div class="lb-word">LADDYBUCK INC.</div>
+    <div class="lb-bar" aria-hidden="true"><i></i></div>
+  </div>
+</div>
+<div class="app" id="app">
+
+  <header class="toolbar">
+    <div class="transport">
+      <div class="transport-buttons">
+        <button class="tbtn" id="prev" aria-label="Previous">
+          <svg viewBox="0 0 20 20"><path d="M5 4h2v12H5zM16 4v12L8 10z"/></svg>
+        </button>
+        <button class="tbtn tbtn-play" id="play" aria-label="Play">
+          <svg class="i-play" viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z"/></svg>
+          <svg class="i-pause" viewBox="0 0 20 20"><path d="M5 3.5h3.5v13H5zM11.5 3.5H15v13h-3.5z"/></svg>
+        </button>
+        <button class="tbtn" id="next" aria-label="Next">
+          <svg viewBox="0 0 20 20"><path d="M13 4h2v12h-2zM4 4v12l8-6z"/></svg>
+        </button>
+      </div>
+      <div class="volume">
+        <svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/></svg>
+        <input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume">
+        <svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2zM11 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6 6 0 0 1 0 9" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2 6h3l4-3v10l-4-3H2z"/></svg>
+      </div>
+    </div>
+
+    <div class="lcd" id="lcd">
+      <div class="lcd-title" id="lcdTitle">Samuel Iannicelli</div>
+      <div class="lcd-sub" id="lcdSub">Editor, Post-Producer</div>
+      <div class="lcd-progress">
+        <span id="lcdElapsed">0:00</span>
+        <div class="lcd-bar" id="lcdBar"><div class="lcd-fill" id="lcdFill"></div><div class="lcd-knob" id="lcdKnob"></div></div>
+        <span id="lcdRemain">-0:00</span>
+      </div>
+    </div>
+
+    <div class="viewswitch" role="group" aria-label="View">
+      <button data-view="list" aria-label="List view"><svg viewBox="0 0 18 14"><path d="M0 1h3v2H0zM5 1h13v2H5zM0 6h3v2H0zM5 6h13v2H5zM0 11h3v2H0zM5 11h13v2H5z"/></svg></button>
+      <button data-view="grid" aria-label="Grid view"><svg viewBox="0 0 18 14"><path d="M0 0h5v4H0zM6.5 0h5v4h-5zM13 0h5v4h-5zM0 5h5v4H0zM6.5 5h5v4h-5zM13 5h5v4h-5zM0 10h5v4H0zM6.5 10h5v4h-5zM13 10h5v4h-5z"/></svg></button>
+      <button data-view="flow" class="on" aria-label="Cover Flow"><svg viewBox="0 0 18 14"><path d="M0 2l3 1v8l-3 1zM18 2l-3 1v8l3 1zM5 1h8v12H5z"/></svg></button>
+    </div>
+
+    <label class="search">
+      <svg viewBox="0 0 14 14"><circle cx="5.5" cy="5.5" r="4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8.5 8.5L13 13" stroke="currentColor" stroke-width="1.6"/></svg>
+      <input type="search" id="search" placeholder="Search" aria-label="Search projects">
+    </label>
+  </header>
+
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="vsplitter" id="vsplitter" role="separator" aria-orientation="vertical" aria-label="Drag to resize the sidebar" title="Drag to resize the sidebar, double-click to reset"></div>
+
+  <main class="main">
+    <section class="stage" id="stage">
+      <div class="flow" id="flow">
+        <button class="flow-arrow left" id="flowPrev" aria-label="Previous cover"><svg viewBox="0 0 12 12"><path d="M8 1L3 6l5 5"/></svg></button>
+        <div class="flow-track" id="flowTrack"></div>
+        <button class="flow-arrow right" id="flowNext" aria-label="Next cover"><svg viewBox="0 0 12 12"><path d="M4 1l5 5-5 5"/></svg></button>
+        <div class="flow-caption" id="flowCaption"></div>
+        <input class="flow-scroll" id="flowScroll" type="range" min="0" max="0" value="0" aria-label="Scroll covers">
+      </div>
+      <div class="grid" id="grid" hidden></div>
+      <div class="page" id="page" hidden></div>
+    </section>
+    <div class="splitter" aria-hidden="true"></div>
+    <section class="list" id="list">
+      <table>
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <button class="theme" id="theme" aria-label="Toggle dark mode">
+      <svg viewBox="0 0 14 14"><path d="M9.5 1.5A6 6 0 1 0 12.5 10 5 5 0 0 1 9.5 1.5z"/></svg><span>Dark</span>
+    </button>
+    <div class="status" id="status"></div>
+  </footer>
+</div>
+
+<script src="https://www.youtube.com/iframe_api" async></script>
+<script src="https://player.vimeo.com/api/player.js"></script>
+<script src="intro.js?v=3"></script>
+<script src="app.js?v=28"></script>
+</body>
+</html>
