@@ -33,6 +33,9 @@
   const DOCS_EXTRA = ["NwX9xmLkG64"]; // Beastie Boys: Full Interview
   // Project playlists not shown in the sidebar (already covered by a Library section, e.g. Commercials & Social).
   // Videos that open a project playlist; the rest keep their order.
+  // Podcasts: genre Podcast, plus long-form interviews that also live in another playlist.
+  const PODCAST_EXTRA = ["y0ke3cnLKUU"]; // Tom Morello: Full Interview (The Strombo Show)
+  const isPodcast = (t) => t.genre === "Podcast" || PODCAST_EXTRA.includes(t.vid);
   const PLAYLIST_LEAD = { "The-Strombo-Show": ["w5Rkm_dqm7A"] }; // John Prine, House of Strombo
   const PLAYLIST_HIDE = ["FACTOR-x-NATALIE-SPOONER", "HOW-TO-SURVIVE-SHOW", "OTHERANDFREELANCE"];
   // Music running order: Polaris 2026 first, then the Strombo sessions; anything else follows in data order.
@@ -126,7 +129,7 @@
     }
     h += `<div class="side-head">Playlists</div>`;
     h += item("recent", "◷", "Recently Added", RECENT.length);
-    h += item("podcasts", "◎", "Podcasts", count((t) => t.genre === "Podcast"));
+    h += item("podcasts", "◎", "Podcasts", count(isPodcast));
     for (const p of d.projects) {
       if (PLAYLIST_HIDE.includes(p.slug)) continue;
       const n = count((t) => t.slug === p.slug);
@@ -149,7 +152,7 @@
     if (state.source === "recent") {
       list = RECENT.map((v) => d.tracks.find((t) => t.vid === v)).filter(Boolean);
     } else if (state.source === "podcasts") {
-      list = d.tracks.filter((t) => t.genre === "Podcast");
+      list = d.tracks.filter(isPodcast);
     } else if (state.source.startsWith("p:")) {
       const slug = state.source.slice(2);
       list = d.tracks.filter((t) => t.slug === slug);
