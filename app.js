@@ -285,10 +285,47 @@
 
   // ---------- Grid ----------
   function renderGrid() {
+    stopPreview();
     $("grid").innerHTML = state.list.map((t, i) => `
       <button class="tile${isPortrait(t) ? " portrait" : ""}${i === state.sel ? " sel" : ""}" data-i="${i}">
         <div class="art">${t.thumb ? `<img src="${esc(t.thumb)}" alt="" loading="lazy">` : ""}</div>
         <b>${esc(t.client)}</b><span>${esc(t.title)}</span></button>`).join("");
+  }
+
+  // ---------- Grid hover preview: a tile plays muted while the pointer is over it ----------
+  function previewSrc(t) {
+    if (t.kind === "youtube") {
+      return `https://www.youtube.com/embed/${t.vid}?autoplay=1&mute=1&controls=0&loop=1&playlist=${t.vid}` +
+        `&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&cc_load_policy=0`;
+    }
+    if (t.kind === "vimeo") {
+      return `https://player.vimeo.com/video/${t.vid}?${t.hash ? "h=" + t.hash + "&" : ""}background=1&autoplay=1&muted=1&loop=1`;
+    }
+    return null; // Instagram and local files keep their thumbnail.
+  }
+  let previewTimer = null;
+  function startPreview(tile) {
+    stopPreview();
+    const t = state.list[Number(tile.dataset.i)];
+    const src = t && previewSrc(t);
+    if (!src) return;
+    // Short delay so sweeping the mouse across the grid doesn't spin up every player.
+    previewTimer = setTimeout(() => {
+      const art = tile.querySelector(".art");
+      const f = document.createElement("iframe");
+      f.className = "preview" + (t.kind === "youtube" ? " yt" : "");
+      f.src = src;
+      f.allow = "autoplay; encrypted-media";
+      f.tabIndex = -1;
+      f.title = "";
+      // YouTube paints its title bar for the first moments; wait it out before fading in.
+      f.onload = () => setTimeout(() => f.classList.add("on"), t.kind === "youtube" ? 1400 : 350);
+      art.appendChild(f);
+    }, 180);
+  }
+  function stopPreview() {
+    clearTimeout(previewTimer);
+    $("grid").querySelectorAll("iframe.preview").forEach((f) => f.remove());
   }
 
   // ---------- Bio / Contact ----------
@@ -366,6 +403,7 @@
   }
 
   function play(i) {
+    stopPreview();
     if (i != null) select(i, { keepPlaying: true });
     const t = state.list[state.sel];
     if (!t) return;
@@ -592,6 +630,15 @@
       const b = e.target.closest(".tile");
       if (b) select(Number(b.dataset.i));
     });
+    $("grid").addEventListener("pointerover", (e) => {
+      const b = e.target.closest(".tile");
+      if (b && !b.contains(e.relatedTarget)) startPreview(b);
+    });
+    $("grid").addEventListener("pointerout", (e) => {
+      const b = e.target.closest(".tile");
+      if (b && !b.contains(e.relatedTarget)) stopPreview();
+    });
+    $("grid").addEventListener("scroll", stopPreview, { passive: true });
     $("grid").addEventListener("dblclick", (e) => {
       const b = e.target.closest(".tile");
       if (b) play(Number(b.dataset.i));
