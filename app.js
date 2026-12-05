@@ -5,7 +5,7 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   // Work from 2026, newest first, for the Recently Added playlist.
-  const RECENT = ["DfiFoUkskId", "NOvIw8rBK4Q", "drH_PRk8ZLc", "PNUcNz7Tezk", "IyofZbgsK6I", "ja00jqBMMNg", "OKdxK88mY9Y", "1252813794"];
+  const RECENT = ["DfiFoUkskId", "NOvIw8rBK4Q", "drH_PRk8ZLc", "IyofZbgsK6I", "ja00jqBMMNg", "OKdxK88mY9Y", "1252813794"];
   // The looping desktop background on laddybuck.me (Cargo backdrop).
   const BG_VIDEO = { id: "1070847122", hash: "e521c72e29" };
   // Featured Work, in Sam's running order; anything else marked featured follows.
