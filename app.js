@@ -28,7 +28,7 @@
     "ki6YXVRwCZw", // Making Canada's Team Episode 001
   ];
   // Kept elsewhere in the reel (Featured, project playlists) but not in Docs & Editorial.
-  const DOCS_HIDE = ["988132243", "1130522112", "982096156"];
+  const DOCS_HIDE = ["988132243", "1130522112", "982096156", "GojZEmX1MLI", "IPZO-HTvW90", "ZP047oL_RVY"];
   // Not a doc by genre, but shown in Docs & Editorial too.
   const DOCS_EXTRA = ["NwX9xmLkG64"]; // Beastie Boys: Full Interview
   // Project playlists not shown in the sidebar (already covered by a Library section, e.g. Commercials & Social).
