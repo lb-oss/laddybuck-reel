@@ -390,6 +390,7 @@
 
   // ---------- Playback ----------
   function showIdle(t) {
+    $("lcd").classList.add("idle");
     $("lcdTitle").textContent = t ? `${t.client} — ${t.title}` : "Samuel Iannicelli";
     $("lcdSub").textContent = t ? `${t.project} · ${t.role}` : "Editor, Post-Producer";
     $("lcdElapsed").textContent = "0:00";
@@ -492,6 +493,7 @@
     $("lcdTitle").textContent = `${t.client} — ${t.title}`;
     $("lcdSub").textContent = `${t.project} · ${t.role}`;
     document.body.classList.add("playing");
+    $("lcd").classList.remove("idle");
     renderList();
     tick();
   }
