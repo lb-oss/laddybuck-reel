@@ -230,9 +230,9 @@
   },
   {
    "uid": "MAKING-CANADA-S-TEAM-MILANO-CORTINA-2026-0",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "1155172349",
-   "hash": "8fdd99818c",
+   "hash": null,
    "client": "Making Canada's Team",
    "title": "90 Second Trailer",
    "time": "1:30",
@@ -245,8 +245,9 @@
    "project": "Making Canada's Team",
    "slug": "MAKING-CANADA-S-TEAM-MILANO-CORTINA-2026",
    "featured": true,
-   "thumb": "https://i.vimeocdn.com/video/2107775577-6a579316dfa43e742d0e4e81319127cb58a0ee9441de9c02559d39c0d9972106-d_640?region=us",
-   "order": 300
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/mct-trailer.jpg",
+   "order": 300,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/mct-trailer.mp4"
   },
   {
    "uid": "MAKING-CANADA-S-TEAM-MILANO-CORTINA-2026-1",
@@ -270,9 +271,9 @@
   },
   {
    "uid": "MAKE-OR-BREAK-0",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "988132243",
-   "hash": "d73e5b15da",
+   "hash": null,
    "client": "Make or Break",
    "title": "Series Trailer (60s)",
    "time": "1:00",
@@ -285,14 +286,15 @@
    "project": "Summer Olympics, Paris 2024",
    "slug": "MAKE-OR-BREAK",
    "featured": true,
-   "thumb": "https://i.vimeocdn.com/video/1903758720-f4eec3f475f31337844e94613a07269644377214577fc2734a5d3ab627c6a974-d_640?region=us",
-   "order": 400
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/make-or-break-trailer.jpg",
+   "order": 400,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/make-or-break-trailer.mp4"
   },
   {
    "uid": "MAKE-OR-BREAK-1",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "982096156",
-   "hash": "03cafcc26c",
+   "hash": null,
    "client": "Make or Break",
    "title": "Excerpt from Episode 002",
    "time": "3:55",
@@ -305,14 +307,15 @@
    "project": "Summer Olympics, Paris 2024",
    "slug": "MAKE-OR-BREAK",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/1903764604-ae210a55d3f2d046969f35e01b5dc7d01ae995b1c55ec3380225bd3bec3db76a-d_640?region=us",
-   "order": 401
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/make-or-break-ep002.jpg",
+   "order": 401,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/make-or-break-ep002.mp4"
   },
   {
    "uid": "NSL-2025-0",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "1130522611",
-   "hash": "29b93a1eb8",
+   "hash": null,
    "client": "NSL in Profile",
    "title": "Calgary Wild FC's Sonia O'Neill",
    "time": "1:00",
@@ -325,14 +328,15 @@
    "project": "NSL 2025",
    "slug": "NSL-2025",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/2074233726-0d086939fe96629460b7a31367bc8a4292696f6e937c03bd14916c8ffe5a38cd-d_640?region=us",
-   "order": 500
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/nsl-sonia-oneill.jpg",
+   "order": 500,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/nsl-sonia-oneill.mp4"
   },
   {
    "uid": "NSL-2025-1",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "1130522112",
-   "hash": "731a27fac6",
+   "hash": null,
    "client": "NSL in Profile",
    "title": "Toronto FC's Victoria Pickett",
    "time": "0:56",
@@ -345,14 +349,15 @@
    "project": "NSL 2025",
    "slug": "NSL-2025",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/2074233257-ff50d7208a2fc3ec9e9063c72161d7a1341043efb2e11a765af265b4909c9285-d_640?region=us",
-   "order": 501
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/nsl-victoria-pickett.jpg",
+   "order": 501,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/nsl-victoria-pickett.mp4"
   },
   {
    "uid": "FACTOR-x-NATALIE-SPOONER-0",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "1130501774",
-   "hash": "dfa232bd67",
+   "hash": null,
    "client": "Factor",
    "title": "Natalie Spooner — Pro Hockey Player (30s)",
    "time": "0:30",
@@ -365,14 +370,15 @@
    "project": "Factor x Natalie Spooner",
    "slug": "FACTOR-x-NATALIE-SPOONER",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/2074208725-37e207476d9c9124271a74213579c8db75761359df4c80a20acc1f041f7dda03-d_640?region=us",
-   "order": 600
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/factor-natalie-spooner.jpg",
+   "order": 600,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/factor-natalie-spooner.mp4"
   },
   {
    "uid": "CONTENU-FRANCAIS-0",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "728890005",
-   "hash": "5167763dad",
+   "hash": null,
    "client": "Wendy's",
    "title": "Le Jour Du Déménagement",
    "time": "1:30",
@@ -385,14 +391,15 @@
    "project": "Contenu Français",
    "slug": "CONTENU-FRANCAIS",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/1911492055-3b0dfe6d684fd51b9de2b9308eeab4fc7a2d2f5e515d9284d3bb450056d24bc8-d_640?region=us",
-   "order": 700
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/wendys-jour-du-demenagement.jpg",
+   "order": 700,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/wendys-jour-du-demenagement.mp4"
   },
   {
    "uid": "CONTENU-FRANCAIS-1",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "747397469",
-   "hash": "801bd994ca",
+   "hash": null,
    "client": "Wendy's",
    "title": "Square Hunt",
    "time": "0:15",
@@ -405,8 +412,9 @@
    "project": "Contenu Français",
    "slug": "CONTENU-FRANCAIS",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/1503095035-0dae2994ffdea4baa33a58197312203c4bfa03a4f74d00ef4f2785de8051a65d-d_640?region=us",
-   "order": 701
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/wendys-square-hunt.jpg",
+   "order": 701,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/wendys-square-hunt.mp4"
   },
   {
    "uid": "OTHERANDFREELANCE-0",
@@ -430,9 +438,9 @@
   },
   {
    "uid": "OTHERANDFREELANCE-1",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "1046906735",
-   "hash": "62305887a8",
+   "hash": null,
    "client": "Roots",
    "title": "Anything Roots — Holiday Campaign",
    "time": "0:15",
@@ -445,8 +453,9 @@
    "project": "Other + Freelance",
    "slug": "OTHERANDFREELANCE",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/1970760306-638895361ead0f282e95e900e8b83eb04e0e7e61d314ce0afc8493883f0560cf-d_640?region=us",
-   "order": 901
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/roots-holiday.jpg",
+   "order": 901,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/roots-holiday.mp4"
   },
   {
    "uid": "OTHERANDFREELANCE-2",

@@ -18,8 +18,9 @@
     "1252812625", // HelloFresh, Hangry (Dec 4)
     "msBJz8uT2V4", // Factor, Ernie Clement (Dec 4)
   ];
-  // The looping desktop background on laddybuck.me (Cargo backdrop).
-  const BG_VIDEO = { id: "1070847122", hash: "e521c72e29" };
+  // The looping desk background behind Contact (was Vimeo 1070847122), now a silent file on R2.
+  const BG_VIDEO = { src: "https://laddybuck-media.laddybuck-media.workers.dev/site/contact-desk-loop.mp4",
+                     poster: "https://laddybuck-media.laddybuck-media.workers.dev/site/contact-desk-loop.jpg" };
   // Featured Work, in Sam's running order; anything else marked featured follows.
   const FEATURED_ORDER = [
     "OKdxK88mY9Y", // TIFF Festival Wrap-up 2026
@@ -361,7 +362,7 @@
     // One page (Contact): short bio plus how to get in touch, over the laddybuck.me desktop video.
     const body = `<p>Editor and post-producer cutting docuseries, live events, music and commercial work, from Olympic docuseries for CBC Sports to TIFF's 2026 festival wrap-up and the Canadian Songwriters Hall of Fame on Prime Video.</p>
          <p>For edit, post-production and colour enquiries: <a href="mailto:${esc(d.email)}">${esc(d.email)}</a></p>`;
-    const bg = `<div class="page-bg"><iframe src="https://player.vimeo.com/video/${BG_VIDEO.id}?h=${BG_VIDEO.hash}&background=1&autoplay=1&loop=1&muted=1" allow="autoplay; fullscreen" title="" tabindex="-1"></iframe></div>`;
+    const bg = `<div class="page-bg"><video src="${BG_VIDEO.src}" poster="${BG_VIDEO.poster}" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>`;
     $("page").classList.toggle("has-bg", !!bg);
     $("page").innerHTML = bg + `<div class="page-card">
       <h1>Sam(uel) Iannicelli</h1><div class="roles">${esc(d.roles)}</div>${body}
