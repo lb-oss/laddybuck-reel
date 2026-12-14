@@ -4,8 +4,20 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // Work from 2026, newest first, for the Recently Added playlist.
-  const RECENT = ["DfiFoUkskId", "NOvIw8rBK4Q", "drH_PRk8ZLc", "IyofZbgsK6I", "ja00jqBMMNg", "OKdxK88mY9Y", "1252813794"];
+  // Recently Added: the 10 latest additions to the site, newest first. When adding a video,
+  // put its id at the front and drop the last one so the list stays at 10.
+  const RECENT = [
+    "h46uarjMW2A", // Laura Stacey, PWHL Mic'd Up (Dec 14)
+    "y0ke3cnLKUU", // Tom Morello: Full Interview, in Podcasts (Dec 5)
+    "ZP047oL_RVY", // Making Canada's Team, Episode 004 (Dec 5)
+    "IPZO-HTvW90", // Making Canada's Team, Episode 003 (Dec 5)
+    "GojZEmX1MLI", // Making Canada's Team, Episode 002 (Dec 5)
+    "1252813794", // Range, Ferrari Luce (Dec 4)
+    "1252812623", // RBC, Top 3 (MPP) (Dec 4)
+    "1252812624", // Canadian Tire, Olympics BTS (Dec 4)
+    "1252812625", // HelloFresh, Hangry (Dec 4)
+    "msBJz8uT2V4", // Factor, Ernie Clement (Dec 4)
+  ];
   // The looping desktop background on laddybuck.me (Cargo backdrop).
   const BG_VIDEO = { id: "1070847122", hash: "e521c72e29" };
   // Featured Work, in Sam's running order; anything else marked featured follows.
