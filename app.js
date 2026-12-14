@@ -233,6 +233,8 @@
   }
 
   // ---------- Cover Flow ----------
+  // Mirrored copy of the cover's thumbnail, drawn under it (see .cover .refl).
+  const reflHtml = (t) => t.thumb ? `<div class="refl" style="background-image:url('${esc(t.thumb)}')" aria-hidden="true"></div>` : "";
   function renderFlow() {
     const track = $("flowTrack");
     const w = $("flow").clientWidth;
@@ -252,7 +254,7 @@
       el.dataset.i = i;
       el.dataset.uid = t.uid;
       el.innerHTML = (t.thumb ? `<img src="${esc(t.thumb)}" alt="${esc(t.client + " — " + t.title)}" draggable="false">` : `<div class="noimg">${esc(t.client)}<br>${esc(t.title)}</div>`)
-        + `<span class="play-badge"><svg viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z"/></svg></span>`;
+        + `<span class="play-badge"><svg viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z"/></svg></span>` + reflHtml(t);
       track.appendChild(el);
     });
     layoutFlow();
@@ -518,7 +520,7 @@
     const t = p.track;
     p.cover.classList.remove("live");
     p.cover.innerHTML = (t.thumb ? `<img src="${esc(t.thumb)}" alt="" draggable="false">` : `<div class="noimg">${esc(t.client)}</div>`)
-      + `<span class="play-badge"><svg viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z"/></svg></span>`;
+      + `<span class="play-badge"><svg viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z"/></svg></span>` + reflHtml(t);
     state.playing = null;
     document.body.classList.remove("playing");
     renderList();
