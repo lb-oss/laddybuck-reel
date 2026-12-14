@@ -130,6 +130,7 @@
     h += `<div class="side-head">Playlists</div>`;
     h += item("recent", "◷", "Recently Added", RECENT.length);
     h += item("podcasts", "◎", "Podcasts", count(isPodcast));
+    h += item("micdup", "◉", "Mic'd Up", count((t) => t.genre === "Mic'd Up"));
     for (const p of d.projects) {
       if (PLAYLIST_HIDE.includes(p.slug)) continue;
       const n = count((t) => t.slug === p.slug);
@@ -153,6 +154,8 @@
       list = RECENT.map((v) => d.tracks.find((t) => t.vid === v)).filter(Boolean);
     } else if (state.source === "podcasts") {
       list = d.tracks.filter(isPodcast);
+    } else if (state.source === "micdup") {
+      list = d.tracks.filter((t) => t.genre === "Mic'd Up");
     } else if (state.source.startsWith("p:")) {
       const slug = state.source.slice(2);
       list = d.tracks.filter((t) => t.slug === slug);
