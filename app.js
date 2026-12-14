@@ -6,17 +6,17 @@
 
   // Recently Added: the 10 latest additions to the site, newest first. When adding a video,
   // put its id at the front and drop the last one so the list stays at 10.
+  // Started 2026-12-14 from the list as it stood; only additions from then on go on top.
   const RECENT = [
-    "h46uarjMW2A", // Laura Stacey, PWHL Mic'd Up (Dec 14)
-    "y0ke3cnLKUU", // Tom Morello: Full Interview, in Podcasts (Dec 5)
-    "ZP047oL_RVY", // Making Canada's Team, Episode 004 (Dec 5)
-    "IPZO-HTvW90", // Making Canada's Team, Episode 003 (Dec 5)
-    "GojZEmX1MLI", // Making Canada's Team, Episode 002 (Dec 5)
-    "1252813794", // Range, Ferrari Luce (Dec 4)
-    "1252812623", // RBC, Top 3 (MPP) (Dec 4)
-    "1252812624", // Canadian Tire, Olympics BTS (Dec 4)
-    "1252812625", // HelloFresh, Hangry (Dec 4)
-    "msBJz8uT2V4", // Factor, Ernie Clement (Dec 4)
+    "h46uarjMW2A", // Laura Stacey, PWHL Mic'd Up (added Dec 14)
+    // The list as it was before Dec 14:
+    "DfiFoUkskId", // FINNEAS, My Moon My Man (Rush Edit)
+    "NOvIw8rBK4Q", // FINNEAS, My Moon My Man (Live at CSHF 2026)
+    "drH_PRk8ZLc", // City and Colour & Ruby Waters, Ahead by a Century
+    "IyofZbgsK6I", // Alexisonfire, Push the River
+    "ja00jqBMMNg", // How To Survive, Piper Alpha
+    "OKdxK88mY9Y", // TIFF Festival Wrap-up 2026
+    "1252813794", // Range, Ferrari Luce
   ];
   // The looping desk background behind Contact (was Vimeo 1070847122), now a silent file on R2.
   const BG_VIDEO = { src: "https://laddybuck-media.laddybuck-media.workers.dev/site/contact-desk-loop.mp4",
