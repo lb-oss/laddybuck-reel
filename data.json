@@ -1470,9 +1470,9 @@
   },
   {
    "uid": "extra-48",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "1252812625",
-   "hash": "357f308124",
+   "hash": null,
    "client": "HelloFresh",
    "title": "Hangry",
    "time": "1:10",
@@ -1485,15 +1485,16 @@
    "project": "HelloFresh Testimonials",
    "slug": "extra",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/2234065680-124dfbad60c1a215d0c99ac2d58fe2fa373fc2c52be636d55d25d1df92eb8a47-d_640?region=us",
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/hellofresh-hangry.jpg",
    "order": 9048,
-   "portrait": true
+   "portrait": true,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/hellofresh-hangry.mp4"
   },
   {
    "uid": "extra-49",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "1252812624",
-   "hash": "e5ec378214",
+   "hash": null,
    "client": "Canadian Tire",
    "title": "Olympics BTS — Gold Medal Game",
    "time": "1:21",
@@ -1506,14 +1507,15 @@
    "project": "Milano Cortina 2026",
    "slug": "extra",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/2234065617-e5c1189844a237eed283ae43f9aafe2070803153648dd7996f48be39644ba1be-d_640?region=us",
-   "order": 9049
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/canadian-tire-bts-gold.jpg",
+   "order": 9049,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/canadian-tire-bts-gold.mp4"
   },
   {
    "uid": "extra-50",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "1252812623",
-   "hash": "2504fd5f10",
+   "hash": null,
    "client": "RBC",
    "title": "Top 3 (MPP)",
    "time": "0:49",
@@ -1526,15 +1528,16 @@
    "project": "RBC",
    "slug": "extra",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/2234065674-527e44d5ed42ab167c6662e769191a87fe6bbc56e53e62f7daf00d7389811562-d_640?region=us",
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/rbc-top3-mpp.jpg",
    "order": 9050,
-   "portrait": true
+   "portrait": true,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/rbc-top3-mpp.mp4"
   },
   {
    "uid": "extra-51",
-   "kind": "vimeo",
+   "kind": "file",
    "vid": "1252813794",
-   "hash": "a544a432ec",
+   "hash": null,
    "client": "Range",
    "title": "Ferrari Luce",
    "time": "0:53",
@@ -1547,9 +1550,10 @@
    "project": "Range",
    "slug": "extra",
    "featured": false,
-   "thumb": "https://i.vimeocdn.com/video/2234067077-d59db434befe843489c416ddeb050771fa9148ffaaa844cf37a754dbe43e75d6-d_640?region=us",
+   "thumb": "https://laddybuck-media.laddybuck-media.workers.dev/site/range-ferrari-luce.jpg",
    "order": 9051,
-   "portrait": true
+   "portrait": true,
+   "src": "https://laddybuck-media.laddybuck-media.workers.dev/site/range-ferrari-luce.mp4"
   }
  ]
 }

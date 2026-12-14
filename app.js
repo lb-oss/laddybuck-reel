@@ -301,7 +301,8 @@
     if (t.kind === "vimeo") {
       return `https://player.vimeo.com/video/${t.vid}?${t.hash ? "h=" + t.hash + "&" : ""}background=1&autoplay=1&muted=1&loop=1`;
     }
-    return null; // Instagram and local files keep their thumbnail.
+    if (t.kind === "file") return t.src || t.vid;
+    return null; // Instagram keeps its thumbnail.
   }
   let previewTimer = null;
   function startPreview(tile) {
@@ -312,6 +313,15 @@
     // Short delay so sweeping the mouse across the grid doesn't spin up every player.
     previewTimer = setTimeout(() => {
       const art = tile.querySelector(".art");
+      if (t.kind === "file") {
+        // R2 video: a muted <video> plays straight from the file.
+        const v = document.createElement("video");
+        v.className = "preview";
+        v.src = src; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+        v.addEventListener("playing", () => v.classList.add("on"), { once: true });
+        art.appendChild(v);
+        return;
+      }
       const f = document.createElement("iframe");
       f.className = "preview" + (t.kind === "youtube" ? " yt" : "");
       f.src = src;
@@ -325,7 +335,7 @@
   }
   function stopPreview() {
     clearTimeout(previewTimer);
-    $("grid").querySelectorAll("iframe.preview").forEach((f) => f.remove());
+    $("grid").querySelectorAll(".preview").forEach((f) => f.remove());
   }
 
   // ---------- Bio / Contact ----------
@@ -455,7 +465,7 @@
     } else if (t.kind === "file") {
       // Local media (web proxy in media/), played with a plain HTML5 video.
       const video = document.createElement("video");
-      video.src = t.vid;
+      video.src = t.src || t.vid;
       video.controls = true;
       video.autoplay = true;
       video.playsInline = true;
