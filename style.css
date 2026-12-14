@@ -266,11 +266,17 @@ body.resizing-x iframe { pointer-events: none; }
   -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 18%, transparent 42%);
           mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,.55) 18%, transparent 42%);
 }
-.cover.portrait .refl { background-color: #000; background-size: contain; }
+.cover.portrait .refl { background-color: #000; background-size: cover; }
 .cover.live .refl { display: none; }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.cover.portrait img { object-fit: contain; background: #000; }
-.cover.portrait { background: #000; }
+/* Vertical (9:16) videos get a 9:16 cover, idle and playing, so there are no black side bars. */
+.cover.portrait {
+  background: #000;
+  width: calc(var(--ph) * .5625); height: var(--ph);
+  margin: calc(var(--ph) * -.5) 0 0 calc(var(--ph) * -.28125);
+}
+.cover.portrait img { object-fit: cover; }
+.cover.portrait video { object-fit: cover; }
 .cover .noimg {
   display: grid; place-items: center; width: 100%; height: 100%;
   font-weight: bold; color: #777; text-align: center; padding: 10px;
@@ -409,7 +415,8 @@ tr.sel .nowplaying-dot { color: #fff; }
 }
 
 /* Vertical reels play in a tall frame instead of a cropped 16:9 cover */
-.cover.live.portrait {
+/* Instagram's embed needs ~326px for its own header and footer, so a playing reel gets a wider frame. */
+.cover.live.portrait.ig {
   width: 340px; height: calc(100% - 24px);
   top: 12px; margin: 0 0 0 -170px;
 }

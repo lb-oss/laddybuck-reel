@@ -257,6 +257,8 @@
     const h = $("flowTrack").clientHeight;
     const cw = Math.max(200, Math.min(1100, w * 0.56, h * 1.3));
     track.style.setProperty("--cw", cw + "px");
+    // Vertical covers are drawn 9:16 at this height, the same box they play in.
+    track.style.setProperty("--ph", Math.max(240, Math.min(h - 70, cw * 0.5625 * 1.4)) + "px");
     // Keep a live player's cover node; rebuild the rest.
     const live = state.playing && track.querySelector(".cover.live");
     track.querySelectorAll(".cover:not(.live)").forEach((n) => n.remove());
@@ -266,7 +268,7 @@
         return;
       }
       const el = document.createElement("div");
-      el.className = "cover" + (isPortrait(t) ? " portrait" : "");
+      el.className = "cover" + (isPortrait(t) ? " portrait" : "") + (t.kind === "instagram" ? " ig" : "");
       el.dataset.i = i;
       el.dataset.uid = t.uid;
       el.innerHTML = (t.thumb ? `<img src="${esc(t.thumb)}" alt="${esc(t.client + " — " + t.title)}" draggable="false">` : `<div class="noimg">${esc(t.client)}<br>${esc(t.title)}</div>`)
