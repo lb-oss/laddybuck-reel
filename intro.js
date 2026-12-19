@@ -1,5 +1,5 @@
 // Laddybuck Inc. loader, built from the LB slate: corner marks draw in, the
-// L and B wipe on, the glasses draw and blink, LADDYBUCK INC. tracks in, and
+// LB monogram rises on, LADDYBUCK INC. tracks in, and
 // the slate's fade bar fills while the project thumbnails preload.
 // Click or press any key to skip. Reduced motion gets a short fade.
 (() => {

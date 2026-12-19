@@ -422,8 +422,9 @@ tr.sel .nowplaying-dot { color: #fff; }
 }
 
 /* ---------- LB Inc. loader (from the Laddybuck slate) ---------- */
+@font-face { font-family: "LB Caslon"; src: url("fonts/lb-caslon.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 .intro {
-  --lb-bg: #1C1C1C; --lb-bone: #F2F2EE; --lb-grey: #B4B4AE; --lb-mark: #8E8E89;
+  --lb-bg: #404F3A; --lb-bone: #F3E8D2; --lb-grey: #C9C6AE; --lb-mark: #8F9680;
   position: fixed; inset: 0; z-index: 1000; overflow: hidden;
   background: var(--lb-bg); cursor: pointer;
   display: grid; place-items: center;
@@ -453,28 +454,17 @@ tr.sel .nowplaying-dot { color: #fff; }
 @keyframes lbPop { to { opacity: 1; transform: none; } }
 
 .lb-center { display: flex; flex-direction: column; align-items: center; width: min(46vw, 420px); }
-.lb-mark { width: 100%; height: auto; overflow: visible; }
+.lb-mark { width: 40%; height: auto; overflow: visible; }
 
-/* L rises from the baseline, B wipes in from its spine */
+/* The LB monogram rises from its baseline */
 .lb-L { clip-path: inset(100% 0 0 0); }
-.lb-B { clip-path: inset(0 100% 0 0); }
-.intro.go .lb-L { animation: lbRise .5s .25s cubic-bezier(.6,0,.2,1) forwards; }
-.intro.go .lb-B { animation: lbWipe .55s .55s cubic-bezier(.6,0,.2,1) forwards; }
+.intro.go .lb-L { animation: lbRise .8s .25s cubic-bezier(.6,0,.2,1) forwards; }
 @keyframes lbRise { to { clip-path: inset(0 0 0 0); } }
-@keyframes lbWipe { to { clip-path: inset(0 0 0 0); } }
 
-/* Glasses draw on, then blink once before the cut */
-.lb-specs > * { stroke-dasharray: 1; stroke-dashoffset: 1; }
-.intro.go .lb-specs > * { animation: lbDraw .45s 1.05s ease-out forwards; }
-.intro.go .lb-specs > :nth-child(2) { animation-delay: 1.15s; }
-.intro.go .lb-specs > :nth-child(n+3) { animation-delay: 1.3s; animation-duration: .25s; }
-.lb-specs { transform-box: fill-box; transform-origin: 50% 50%; }
-.intro.blink .lb-specs { animation: lbBlink .26s ease-in-out; }
-@keyframes lbBlink { 0%, 100% { transform: scaleY(1); } 45%, 55% { transform: scaleY(.08); } }
 
 .lb-word {
   margin-top: 9%;
-  font: 400 clamp(13px, 1.9vw, 20px)/1 "Gotham", "Montserrat", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 400 clamp(13px, 1.9vw, 20px)/1 "LB Caslon", "Libre Caslon Text", "Big Caslon", Georgia, serif;
   color: var(--lb-grey); white-space: nowrap;
   letter-spacing: .6em; margin-right: -.6em; opacity: 0;
 }
@@ -483,18 +473,17 @@ tr.sel .nowplaying-dot { color: #fff; }
 
 .lb-bar {
   margin-top: 11%; width: 62%; height: 3px; border-radius: 2px; overflow: hidden;
-  background: rgba(180,180,174,.12); opacity: 0;
+  background: rgba(201,198,174,.12); opacity: 0;
 }
 .lb-bar i {
   display: block; height: 100%; transform: scaleX(0); transform-origin: left;
-  background: linear-gradient(90deg, var(--lb-grey), rgba(180,180,174,.55) 55%, rgba(180,180,174,.08));
+  background: linear-gradient(90deg, var(--lb-grey), rgba(201,198,174,.55) 55%, rgba(201,198,174,.08));
 }
 .intro.go .lb-bar { animation: lbPop .4s 1.4s forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .intro *, .intro { animation: none !important; transition: opacity .3s !important; }
-  .lb-L, .lb-B { clip-path: none; }
-  .lb-specs > * { stroke-dashoffset: 0; }
+  .lb-L { clip-path: none; }
   .lb-word, .lb-bar, .lb-dot { opacity: 1; transform: none; }
   .lb-corners path { stroke-dashoffset: 0; }
 }
@@ -530,10 +519,10 @@ body.page-mode .stage { flex: 1 1 auto; height: auto !important; }
 /* ---------- LB logo in the LCD ---------- */
 .lcd { position: relative; }
 .lcd-logo {
-  position: absolute; left: 12px; top: 50%; width: 30px; height: auto; transform: translateY(-50%);
+  position: absolute; left: 14px; top: 50%; width: 22px; height: auto; transform: translateY(-50%);
   color: var(--lcd-text); opacity: .55; transition: all .35s ease;
 }
-.lcd.idle .lcd-logo { left: 50%; width: 84px; transform: translate(-50%, -50%); opacity: .85; }
+.lcd.idle .lcd-logo { left: 50%; width: 34px; transform: translate(-50%, -50%); opacity: .85; }
 .lcd.idle .lcd-title, .lcd.idle .lcd-sub, .lcd.idle .lcd-progress { opacity: 0; pointer-events: none; }
 .lcd-title, .lcd-sub, .lcd-progress { transition: opacity .3s ease; }
 .lcd:not(.idle) { padding-left: 52px; }
