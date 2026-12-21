@@ -424,7 +424,7 @@ tr.sel .nowplaying-dot { color: #fff; }
 /* ---------- LB Inc. loader (from the Laddybuck slate) ---------- */
 @font-face { font-family: "LB Caslon"; src: url("fonts/lb-caslon.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 .intro {
-  --lb-bg: #27104A; --lb-bone: #E6FF3A; --lb-grey: #C9C2DC; --lb-mark: #8D7FB0;
+  --lb-bg: #1B2BFF; --lb-bone: #F5F5F0; --lb-grey: #CDD1FF; --lb-mark: #8E97FF;
   position: fixed; inset: 0; z-index: 1000; overflow: hidden;
   background: var(--lb-bg); cursor: pointer;
   display: grid; place-items: center;
@@ -473,11 +473,11 @@ tr.sel .nowplaying-dot { color: #fff; }
 
 .lb-bar {
   margin-top: 11%; width: 62%; height: 3px; border-radius: 2px; overflow: hidden;
-  background: rgba(201,194,220,.12); opacity: 0;
+  background: rgba(205,209,255,.12); opacity: 0;
 }
 .lb-bar i {
   display: block; height: 100%; transform: scaleX(0); transform-origin: left;
-  background: linear-gradient(90deg, var(--lb-grey), rgba(201,194,220,.55) 55%, rgba(201,194,220,.08));
+  background: linear-gradient(90deg, var(--lb-grey), rgba(205,209,255,.55) 55%, rgba(205,209,255,.08));
 }
 .intro.go .lb-bar { animation: lbPop .4s 1.4s forwards; }
 
