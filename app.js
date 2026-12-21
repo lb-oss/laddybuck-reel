@@ -169,7 +169,8 @@
     } else if (state.source === "podcasts") {
       list = d.tracks.filter(isPodcast);
     } else if (state.source === "micdup") {
-      list = d.tracks.filter((t) => t.genre === "Mic'd Up");
+      // Newest episode first: build order is oldest-first, so reverse it.
+      list = d.tracks.filter((t) => t.genre === "Mic'd Up").reverse();
     } else if (state.source.startsWith("p:")) {
       const slug = state.source.slice(2);
       list = d.tracks.filter((t) => t.slug === slug);
