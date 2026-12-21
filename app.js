@@ -8,6 +8,7 @@
   // put its id at the front and drop the last one so the list stays at 10.
   // Started 2026-12-14 from the list as it stood; only additions from then on go on top.
   const RECENT = [
+    "OeLNyuzkoWk", // Natalie Spooner, PWHL Mic'd Up (added Dec 21)
     "h46uarjMW2A", // Laura Stacey, PWHL Mic'd Up (added Dec 14)
     // The list as it was before Dec 14:
     "DfiFoUkskId", // FINNEAS, My Moon My Man (Rush Edit)
