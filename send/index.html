@@ -86,6 +86,7 @@ h1:focus, h1:focus-visible { outline: none; }   /* headings take focus for scree
 h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-spacing: -.005em; overflow-wrap: anywhere; text-wrap: balance; }
 .meta { margin: 8px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .lede { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; }
+.expiry { margin: 6px 0 0; color: var(--ink); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .note { margin: 20px 0 0; padding: 14px 16px; border-radius: 10px; background: var(--tint); font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* buttons */
@@ -174,6 +175,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
     <section class="state" id="s-ready" hidden>
       <h1 id="title" tabindex="-1"></h1>
       <p class="meta" id="meta"></p>
+      <p class="expiry" id="expiry"></p>
       <p class="note" id="note" hidden><span class="sr-only">Note from the sender: </span><span id="note-text"></span></p>
       <div class="actions" id="actions">
         <a class="btn" id="one" hidden>Download</a>
@@ -211,7 +213,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
     </section>
   </main>
 
-  <p class="foot"><a href="https://laddybuck.me/">LaddyBox · Laddybuck Inc.</a></p>
+  <p class="foot"><a href="https://laddybuck.me/">LaddyBox, the File Delivery Service by Laddybuck Inc.</a></p>
 </div>
 <div class="sr-only" role="status" aria-live="polite" id="live"></div>
 
@@ -257,9 +259,11 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
   }
   function expiryText(expires) {
     const secs = expires - Date.now() / 1000;
-    if (secs < 3600) return "expires within the hour";
-    if (secs < 86400) return `expires in ${Math.ceil(secs / 3600)} hours`;
-    return "until " + new Date(expires * 1000).toLocaleDateString(undefined, { day: "numeric", month: "long" });
+    if (secs < 3600) return "These files expire within the hour";
+    if (secs < 86400) return `These files expire in ${Math.ceil(secs / 3600)} hours`;
+    const days = Math.floor(secs / 86400);
+    const date = new Date(expires * 1000).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    return `Available until ${date} · ${days}\u00a0day${days === 1 ? "" : "s"}\u00a0left`; // non-breaking, so "6 days left" never splits
   }
   const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
   const fileUrl = (p) =>
@@ -366,7 +370,8 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
     $("title").textContent = name;
     document.title = `${name} · LaddyBox`;
     const total = typeof d.total === "number" ? d.total : d.files.reduce((a, f) => a + f.s, 0);
-    $("meta").textContent = `${plural(n, "file")} · ${human(total)} · ${expiryText(d.expires)}`;
+    $("meta").textContent = `${plural(n, "file")} · ${human(total)}`;
+    $("expiry").textContent = expiryText(d.expires);
     const note = String(d.note || "").trim();
     $("note").hidden = !note;
     $("note-text").textContent = note;
