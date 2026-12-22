@@ -232,10 +232,13 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
   let token = "", access = "", delivery = null, job = null;
 
   // ---------- small helpers ----------
+  // The unlocked state lives in memory only, on purpose: refreshing or reopening the page
+  // asks for the password again.
+  const mem = new Map();
   const store = {
-    get(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } },
-    set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
-    del(k) { try { sessionStorage.removeItem(k); } catch {} },
+    get(k) { return mem.get(k) || ""; },
+    set(k, v) { mem.set(k, v); },
+    del(k) { mem.delete(k); },
   };
   const accessKey = () => "lbx:" + token;
 
