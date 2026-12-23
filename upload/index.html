@@ -509,16 +509,21 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
   // item.state: waiting | uploading | done | already | failed
   const items = [], byPath = new Map();
   let paused = false, stopped = "", running = 0, slots = MAX_CHUNKS, sentThisVisit = 0;
-  let slotWaiters = [], openGate = null, gate = null, skippedHidden = 0, skippedBad = 0;
+  let slotWaiters = [], openGate = null, gate = null, skippedHidden = 0, skippedBad = 0, skippedType = 0;
   const CAN_PICK_FOLDER = "webkitdirectory" in document.createElement("input");
 
   const busy = () => !stopped && items.some((i) => i.state === "waiting" || i.state === "uploading");
-  function reset() { items.length = 0; byPath.clear(); skippedHidden = skippedBad = sentThisVisit = 0; stopped = ""; paused = false; $("files").textContent = ""; }
+  function reset() { items.length = 0; byPath.clear(); skippedHidden = skippedBad = skippedType = sentThisVisit = 0; stopped = ""; paused = false; $("files").textContent = ""; }
 
   const takeSlot = () => (slots > 0 ? (slots--, Promise.resolve()) : new Promise((r) => slotWaiters.push(r)));
   const freeSlot = () => { const w = slotWaiters.shift(); if (w) w(); else slots++; };
   const whilePaused = () => (paused ? gate : Promise.resolve());
 
+  // Programs, installers, scripts and the like are not accepted (the service refuses them too).
+  const BLOCKED_FILE_EXT = new Set(["exe", "msi", "msp", "mst", "msix", "appx", "bat", "cmd", "com", "scr", "pif", "cpl", "msc", "gadget", "hta", "reg", "lnk", "url", "scf", "inf", "sys", "drv", "dll", "ocx", "vb", "vbs", "vbe", "js", "jse", "ws", "wsf", "wsh", "ps1", "psm1", "psd1", "jar", "jnlp", "apk", "ipa", "deb", "rpm", "sh", "bash", "zsh", "csh", "ksh", "fish", "command", "tool", "pl", "py", "pyc", "pyw", "rb", "php", "scpt", "scptd", "applescript", "jxa", "workflow", "action", "terminal", "inetloc", "webloc", "fileloc", "dylib", "so", "kext", "osax", "dmg", "pkg", "mpkg", "docm", "dotm", "xlsm", "xltm", "xlam", "pptm", "potm", "ppam", "sldm", "chm", "hlp", "application", "appref-ms", "desktop"]);
+  const BLOCKED_BUNDLE_EXT = new Set(["app", "pkg", "mpkg", "kext", "bundle", "plugin", "prefpane", "qlgenerator", "saver", "osax", "framework", "xpc", "appex", "workflow", "action", "scptd"]);
+  const extOf = (name) => { const n = name.toLowerCase().replace(/[. ]+$/, ""); const i = n.lastIndexOf("."); return i > 0 ? n.slice(i + 1) : ""; };
+  const blockedType = (path) => { const parts = path.split("/"); return BLOCKED_FILE_EXT.has(extOf(parts[parts.length - 1])) || parts.slice(0, -1).some((s) => BLOCKED_BUNDLE_EXT.has(extOf(s))); };
   const hidden = (path) => path.split("/").some((s) => s.startsWith("."));
   const badPath = (path) => !path || path.length > 900 || path.startsWith("/") || /[\u0000-\u001f\\]/.test(path) || path.split("/").some((s) => s === "" || s === "." || s === "..");
 
@@ -529,6 +534,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
     for (const { file, path } of list) {
       if (hidden(path)) { skippedHidden++; continue; }
       if (badPath(path)) { skippedBad++; continue; }
+      if (blockedType(path)) { skippedType++; continue; }
       const old = byPath.get(path);
       if (old) {
         if (old.state === "uploading" || old.state === "waiting") continue;
@@ -606,6 +612,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
         if (res.status === 410) { stopAll("expired"); throw new Stop("expired"); }
         if (res.status === 404 || res.status === 429) { stopAll("gone"); throw new Stop("gone"); }
         if (res.status === 413) throw new Stop("too_big");
+        if (res.status === 415) throw new Stop("blocked_type");
         if (res.status === 400) throw new Stop("bad_path");
         if (res.status === 409) throw new Stop(code === "size_mismatch" ? "size_mismatch" : "upload_gone");
         // An upload picked up from an earlier visit that the service no longer knows: start it again.
@@ -730,6 +737,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
   const REASONS = {
     too_big: "The size limit for this request has been reached.",
     bad_path: "This file’s name can’t be sent. Rename it and add it again.",
+    blocked_type: "This type of file isn’t accepted.",
     network: "The connection kept dropping. Check your internet, then retry.",
     expired: "The link expired before this was sent.",
     gone: "The link was closed before this was sent.",
@@ -842,6 +850,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
     const canRetry = failed.filter(retryable).length;
     if (failed.length && !stopped) notes.push(`${plural(failed.length, "file")} couldn’t be sent.`);
     if (skippedHidden) notes.push(`${plural(skippedHidden, "hidden file")} ${skippedHidden === 1 ? "was" : "were"} skipped.`);
+    if (skippedType) notes.push(`${plural(skippedType, "file")} ${skippedType === 1 ? "was" : "were"} left out: apps, installers and scripts aren’t accepted.`);
     if (skippedBad) notes.push(`${plural(skippedBad, "file")} with a name that can’t be sent ${skippedBad === 1 ? "was" : "were"} skipped.`);
     $("notice").hidden = !notes.length;
     $("notice-text").textContent = notes.join(" ");
