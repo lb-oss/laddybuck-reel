@@ -295,13 +295,17 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
     if (m < 60) return `about ${m} min left`;
     return `about ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min left`;
   }
+  // Expiry is always stated in Eastern time (Laddybuck's), with the zone named, so the
+  // moment is unambiguous wherever the client is.
   function expiryText(expires) {
     const secs = expires - Date.now() / 1000;
-    if (secs < 3600) return "These files expire within the hour";
-    if (secs < 86400) return `These files expire in ${Math.ceil(secs / 3600)} hours`;
+    const when = new Date(expires * 1000);
+    const time = when.toLocaleTimeString("en-US", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+    if (secs < 3600) return `These files expire within the hour, at ${time}`;
+    if (secs < 86400) return `These files expire in ${Math.ceil(secs / 3600)} hours, at ${time}`;
     const days = Math.floor(secs / 86400);
-    const date = new Date(expires * 1000).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-    return `Available until ${date} · ${days}\u00a0day${days === 1 ? "" : "s"}\u00a0left`; // non-breaking, so "6 days left" never splits
+    const date = when.toLocaleDateString("en-US", { timeZone: "America/Toronto", weekday: "long", day: "numeric", month: "long" });
+    return `Available until ${date} at ${time} · ${days}\u00a0day${days === 1 ? "" : "s"}\u00a0left`; // non-breaking, so "6 days left" never splits
   }
   const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
   const fileUrl = (p) =>
