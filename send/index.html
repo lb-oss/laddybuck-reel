@@ -466,7 +466,20 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
     r.a.classList.toggle("saved", !!saved);
   }
 
-  // ---------- download all: one at a time (Safari, Firefox) ----------
+  // ---------- download all: one zip (the normal case) ----------
+  // The service assembles a single zip of the whole delivery, so the browser shows one
+  // download, which it can pause and resume like any other.
+  const zipUrl = () => `${API}/d/${token}/zip${access ? `?a=${encodeURIComponent(access)}` : ""}`;
+  function downloadZip() {
+    const frame = document.createElement("iframe");
+    frame.hidden = true; frame.title = ""; frame.src = zipUrl();
+    document.body.append(frame);
+    setTimeout(() => frame.remove(), 120000);
+    hint("Your download has started: one zip file with everything in it. Open the zip when it finishes to get the folder.");
+    announce("Your download has started.");
+  }
+
+  // ---------- download all: one at a time (older deliveries, in Safari and Firefox) ----------
   async function downloadEach() {
     const btn = $("all"), n = delivery.files.length;
     btn.disabled = true;
@@ -616,7 +629,11 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
     }
   }
 
-  $("all").addEventListener("click", () => { if (!delivery || job) return; CAN_PICK_FOLDER ? saveAll() : downloadEach(); });
+  $("all").addEventListener("click", () => {
+    if (!delivery || job) return;
+    if (delivery.zip) return downloadZip();   // deliveries sent before zips existed fall back to the older ways
+    CAN_PICK_FOLDER ? saveAll() : downloadEach();
+  });
   $("p-cancel").addEventListener("click", () => { if (job) job.abort(); });
   window.addEventListener("beforeunload", (e) => { if (job) { e.preventDefault(); e.returnValue = ""; } });
 
