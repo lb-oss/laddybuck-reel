@@ -41,6 +41,10 @@
   --tint: #F5F4F1;
   --wash: rgba(23, 24, 28, .045);
   --field-line: #85878F;
+  --glow-a: rgba(27, 43, 255, .13);
+  --glow-b: rgba(255, 176, 120, .16);
+  --glow-c: rgba(27, 43, 255, .08);
+  --grain: .07;
   --accent: #1B2BFF;
   --accent-text: #1422D6;
   --accent-soft: #ECEEFF;
@@ -62,6 +66,10 @@
     --tint: #232429;
     --wash: rgba(236, 236, 231, .06);
     --field-line: #74767F;
+    --glow-a: rgba(64, 78, 255, .26);
+    --glow-b: rgba(150, 90, 255, .13);
+    --glow-c: rgba(27, 43, 255, .18);
+    --grain: .09;
     --accent: #929CFF;
     --accent-text: #AEB6FF;
     --accent-soft: #22253A;
@@ -74,10 +82,26 @@
 html { background: var(--page); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 40px 16px 28px;
-  background: var(--page); color: var(--ink);
+  color: var(--ink); position: relative;
   font: 400 15px/1.55 var(--sans);
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
+/* Backdrop: three very soft pools of colour (two cobalt, one warm) drifting slowly behind
+   the card, under a fine film grain. Decorative only; it sits behind everything. */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before {
+  inset: -12%;
+  background:
+    radial-gradient(52vmax 46vmax at 14% 6%, var(--glow-a), transparent 62%),
+    radial-gradient(46vmax 42vmax at 92% 18%, var(--glow-b), transparent 60%),
+    radial-gradient(64vmax 50vmax at 58% 104%, var(--glow-c), transparent 64%);
+  animation: drift 70s ease-in-out infinite alternate;
+}
+body::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain);
+}
+@keyframes drift { from { transform: translate3d(-2.5%, -1.5%, 0) scale(1); } to { transform: translate3d(2.5%, 2%, 0) scale(1.06); } }
 ::selection { background: var(--accent); color: var(--on-accent); }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -165,6 +189,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
   .brand { margin-bottom: 18px; }
   .card { padding: 26px 22px 22px; border-radius: 16px; }
 }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .loading .bar i { width: 100%; opacity: .5; }
