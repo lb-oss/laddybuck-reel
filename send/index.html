@@ -118,6 +118,8 @@ h1:focus, h1:focus-visible { outline: none; }   /* headings take focus for scree
 
 h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-spacing: -.005em; overflow-wrap: anywhere; text-wrap: balance; text-align: center; }
 .meta { margin: 8px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+.lock-note { margin: 16px 0 0; display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--muted); font-size: 13px; text-align: center; }
+.lock-note svg { flex: none; width: 14px; height: 14px; }
 .lede { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; text-align: center; }
 /* The expiry reminder: a tinted band in the accent colour so it is the second thing read. */
 .expiry { margin: 18px 0 0; padding: 11px 14px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 9px;
@@ -242,6 +244,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
         </div>
         <p class="form-error" id="pw-error" role="alert"></p>
       </form>
+      <p class="lock-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>For security, this link locks after 5 wrong passcodes.</span></p>
     </section>
 
     <section class="state" id="s-message" hidden>
@@ -330,6 +333,8 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
       "Files are removed once a link expires. Ask Laddybuck to send them again.", false],
     network: ["Connection problem", "We can’t reach LaddyBox right now",
       "Check your internet connection, then try again. Your link is still good.", true],
+    region: ["Unavailable", "LaddyBox isn’t available here",
+      "Sorry, it doesn’t look like LaddyBox is available in your location. If this is an error, contact Laddybuck.", false],
     locked: ["Locked", "This link is locked",
       "It was locked after 5 wrong passcodes, to keep the files safe. Ask Laddybuck to unlock it.", false],
     gone: ["Unavailable", "These files are no longer available",
@@ -360,6 +365,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
       return ready();
     }
     if (res.status === 401) { access = ""; store.del(accessKey()); return askPassword(); }
+    if (res.status === 403) return message("region");
     if (res.status === 429) return message("locked");
     if (res.status === 410) return message("expired");
     if (res.status === 404) return message("notfound");
