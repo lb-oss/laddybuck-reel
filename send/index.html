@@ -20,6 +20,9 @@
 /* LaddyBox client delivery page: one card on a plain soft page, cobalt as the single accent.
    The delivery token lives in the URL fragment: laddybuck.me/send/#<token> */
 @font-face { font-family: "LB Caslon"; src: url("/fonts/lb-caslon.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+/* Ambrosia: the delivery title. The file has letters and a little punctuation only (no digits,
+   no underscore), so those characters fall through to LB Caslon, the next face in --display. */
+@font-face { font-family: "Ambrosia"; src: url("/fonts/ambrosia.otf") format("opentype"); font-weight: 400; font-display: swap; }
 /* Pomme (display face). When the file exists at /fonts/pomme.woff2:
    1. uncomment the @font-face below
    2. put "Pomme" first in --display
@@ -41,7 +44,7 @@
   --accent: #1B2BFF;
   --accent-hover: #0F1EE0;
   --on-accent: #FFFFFF;
-  --display: "LB Caslon", "Libre Caslon Text", "Big Caslon", Georgia, serif;   /* the delivery title and other headings */
+  --display: "Ambrosia", "LB Caslon", "Libre Caslon Text", "Big Caslon", Georgia, serif;   /* the delivery title and other headings */
   --sans: "Montserrat", -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
