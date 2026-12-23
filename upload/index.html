@@ -389,6 +389,8 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
       "The link may be incomplete, or the request has been closed. Check the link you were sent, or ask Laddybuck for a new one.", false],
     expired: ["This upload link has expired",
       "Ask Laddybuck for a new link if you still have files to send.", false],
+    locked: ["This upload link is locked",
+      "It was locked after 5 wrong passcodes, to keep things safe. Ask Laddybuck to unlock it.", false],
     network: ["We can’t reach LaddyBox right now",
       "Check your internet connection, then try again. Your link is still good.", true],
   };
@@ -416,6 +418,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
     }
     res.text().catch(() => {});                       // finish the response so the connection is released
     if (res.status === 401) { access = ""; mem.delete(accessKey()); return askPassword(); }
+    if (res.status === 429) return message("locked");
     if (res.status === 410) return message("expired");
     if (res.status === 404) return message("notfound");
     return message("network");
@@ -461,8 +464,9 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
         return load();
       }
       res.text().catch(() => {});
-      if (res.status === 429) err.textContent = "Too many attempts. Wait 10 minutes, then try again.";
-      else if (res.status === 401) { err.textContent = "That password isn’t right. Check it and try again."; $("pw").select(); }
+      if (res.status === 429) return message("locked");
+      else if (res.status === 401) { let left = null; try { left = (await res.json()).left; } catch {}
+        err.textContent = "That passcode isn’t right." + (Number.isInteger(left) && left > 0 ? ` ${left} ${left === 1 ? "try" : "tries"} left before this link locks.` : " Check it and try again."); $("pw").select(); }
       else if (res.status === 410) return message("expired");
       else if (res.status === 404) return message("notfound");
       else err.textContent = "Something went wrong. Try again in a moment.";
@@ -594,7 +598,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
         const code = res.json && res.json.error;
         if (res.status === 401) { await needPassword(); continue; }
         if (res.status === 410) { stopAll("expired"); throw new Stop("expired"); }
-        if (res.status === 404) { stopAll("gone"); throw new Stop("gone"); }
+        if (res.status === 404 || res.status === 429) { stopAll("gone"); throw new Stop("gone"); }
         if (res.status === 413) throw new Stop("too_big");
         if (res.status === 400) throw new Stop("bad_path");
         if (res.status === 409) throw new Stop(code === "size_mismatch" ? "size_mismatch" : "upload_gone");

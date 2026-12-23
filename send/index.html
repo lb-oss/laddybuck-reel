@@ -330,6 +330,8 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
       "Files are removed once a link expires. Ask Laddybuck to send them again.", false],
     network: ["Connection problem", "We can’t reach LaddyBox right now",
       "Check your internet connection, then try again. Your link is still good.", true],
+    locked: ["Locked", "This link is locked",
+      "It was locked after 5 wrong passcodes, to keep the files safe. Ask Laddybuck to unlock it.", false],
     gone: ["Unavailable", "These files are no longer available",
       "The delivery was removed or expired while you were downloading. Ask Laddybuck to send it again.", false],
   };
@@ -358,6 +360,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
       return ready();
     }
     if (res.status === 401) { access = ""; store.del(accessKey()); return askPassword(); }
+    if (res.status === 429) return message("locked");
     if (res.status === 410) return message("expired");
     if (res.status === 404) return message("notfound");
     return message("network");
@@ -388,8 +391,9 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
         store.set(accessKey(), access);
         return load();
       }
-      if (res.status === 429) err.textContent = "Too many attempts. Wait 10 minutes, then try again.";
-      else if (res.status === 401) { err.textContent = "That password isn’t right. Check it and try again."; $("pw").select(); }
+      if (res.status === 429) return message("locked");
+      else if (res.status === 401) { let left = null; try { left = (await res.json()).left; } catch {}
+        err.textContent = "That passcode isn’t right." + (Number.isInteger(left) && left > 0 ? ` ${left} ${left === 1 ? "try" : "tries"} left before this link locks.` : " Check it and try again."); $("pw").select(); }
       else if (res.status === 410) return message("expired");
       else if (res.status === 404) return message("notfound");
       else err.textContent = "Something went wrong. Try again in a moment.";
@@ -504,7 +508,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
   async function pull(handle, f, start, onBytes, signal) {
     const res = await fetch(fileUrl(f.p), { signal, cache: "no-store", headers: start > 0 ? { Range: `bytes=${start}-` } : {} });
     if (res.status === 401) throw new Halt("password");
-    if (res.status === 404 || res.status === 410) throw new Halt("gone");
+    if (res.status === 404 || res.status === 410 || res.status === 429) throw new Halt("gone");
     let offset = start;
     if (res.status === 200) offset = 0;                       // server ignored the range: start over
     else if (res.status === 206) {
