@@ -42,6 +42,9 @@
   --wash: rgba(23, 24, 28, .045);
   --field-line: #85878F;
   --accent: #1B2BFF;
+  --accent-text: #1422D6;
+  --accent-soft: #ECEEFF;
+  --accent-line: #C7CCFF;
   --accent-hover: #0F1EE0;
   --on-accent: #FFFFFF;
   --display: "Ambrosia", "LB Caslon", "Libre Caslon Text", "Big Caslon", Georgia, serif;   /* the delivery title and other headings */
@@ -60,6 +63,9 @@
     --wash: rgba(236, 236, 231, .06);
     --field-line: #74767F;
     --accent: #929CFF;
+    --accent-text: #AEB6FF;
+    --accent-soft: #22253A;
+    --accent-line: #3A3F68;
     --accent-hover: #A9B1FF;
     --on-accent: #0E0F11;
   }
@@ -86,10 +92,14 @@ h1:focus, h1:focus-visible { outline: none; }   /* headings take focus for scree
 
 .card { background: var(--card); border: 1px solid var(--card-line); border-radius: 18px; box-shadow: var(--shadow); padding: 34px 34px 30px; outline: none; }
 
-h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-spacing: -.005em; overflow-wrap: anywhere; text-wrap: balance; }
-.meta { margin: 8px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-.lede { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; }
-.expiry { margin: 6px 0 0; color: var(--ink); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-spacing: -.005em; overflow-wrap: anywhere; text-wrap: balance; text-align: center; }
+.meta { margin: 8px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+.lede { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; text-align: center; }
+/* The expiry reminder: a tinted band in the accent colour so it is the second thing read. */
+.expiry { margin: 18px 0 0; padding: 11px 14px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 9px;
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  color: var(--accent-text); font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+.expiry svg { flex: none; width: 17px; height: 17px; }
 .note { margin: 20px 0 0; padding: 14px 16px; border-radius: 10px; background: var(--tint); font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* buttons */
@@ -178,7 +188,7 @@ h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-s
     <section class="state" id="s-ready" hidden>
       <h1 id="title" tabindex="-1"></h1>
       <p class="meta" id="meta"></p>
-      <p class="expiry" id="expiry"></p>
+      <p class="expiry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="expiry"></span></p>
       <p class="note" id="note" hidden><span class="sr-only">Note from the sender: </span><span id="note-text"></span></p>
       <div class="actions" id="actions">
         <a class="btn" id="one" hidden>Download</a>
