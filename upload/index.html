@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F1F0EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://laddybuck-send.laddybuck-media.workers.dev; base-uri 'none'; form-action 'none'">
+<title>LaddyBox · Laddybuck Inc.</title>
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=5" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap">
+<style>
+/* LaddyBox client upload page (a client sends files to Laddybuck). Same family as the download
+   page (tests/page/send.template.html); the base styles below are copied from it, the upload
+   pieces follow under "upload page". The request token lives in the URL fragment:
+   laddybuck.me/upload/#<token> */
+@font-face { font-family: "LB Caslon"; src: url("/fonts/lb-caslon.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+/* Ambrosia: the delivery title. The file has letters and a little punctuation only (no digits,
+   no underscore), so those characters fall through to LB Caslon, the next face in --display. */
+@font-face { font-family: "Ambrosia"; src: url("/fonts/ambrosia.otf") format("opentype"); font-weight: 400; font-display: swap; }
+/* Pomme (display face). When the file exists at /fonts/pomme.woff2:
+   1. uncomment the @font-face below
+   2. put "Pomme" first in --display
+@font-face { font-family: "Pomme"; src: url("/fonts/pomme.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+*/
+
+:root {
+  color-scheme: light dark;
+  --page: #F1F0EC;
+  --card: #FFFFFF;
+  --card-line: rgba(23, 24, 28, .06);
+  --shadow: 0 1px 2px rgba(23, 24, 28, .04), 0 16px 48px rgba(23, 24, 28, .07);
+  --ink: #17181C;
+  --muted: #62646E;
+  --rule: rgba(23, 24, 28, .09);
+  --tint: #F5F4F1;
+  --wash: rgba(23, 24, 28, .045);
+  --field-line: #85878F;
+  --glow-a: rgba(27, 43, 255, .13);
+  --glow-b: rgba(255, 176, 120, .16);
+  --glow-c: rgba(27, 43, 255, .08);
+  --grain: .07;
+  --accent: #1B2BFF;
+  --accent-text: #1422D6;
+  --accent-soft: #ECEEFF;
+  --accent-line: #C7CCFF;
+  --accent-hover: #0F1EE0;
+  --on-accent: #FFFFFF;
+  --display: "Ambrosia", "LB Caslon", "Libre Caslon Text", "Big Caslon", Georgia, serif;   /* the delivery title and other headings */
+  --sans: "Montserrat", -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0E0F11;
+    --card: #1A1B1F;
+    --card-line: rgba(236, 236, 231, .08);
+    --shadow: none;
+    --ink: #ECECE7;
+    --muted: #A3A5AF;
+    --rule: rgba(236, 236, 231, .1);
+    --tint: #232429;
+    --wash: rgba(236, 236, 231, .06);
+    --field-line: #74767F;
+    --glow-a: rgba(64, 78, 255, .26);
+    --glow-b: rgba(150, 90, 255, .13);
+    --glow-c: rgba(27, 43, 255, .18);
+    --grain: .09;
+    --accent: #929CFF;
+    --accent-text: #AEB6FF;
+    --accent-soft: #22253A;
+    --accent-line: #3A3F68;
+    --accent-hover: #A9B1FF;
+    --on-accent: #0E0F11;
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 40px 16px 28px;
+  color: var(--ink); position: relative;
+  font: 400 15px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+/* Backdrop: three very soft pools of colour (two cobalt, one warm) drifting slowly behind
+   the card, under a fine film grain. Decorative only; it sits behind everything. */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before {
+  inset: -12%;
+  background:
+    radial-gradient(52vmax 46vmax at 14% 6%, var(--glow-a), transparent 62%),
+    radial-gradient(46vmax 42vmax at 92% 18%, var(--glow-b), transparent 60%),
+    radial-gradient(64vmax 50vmax at 58% 104%, var(--glow-c), transparent 64%);
+  animation: drift 15s ease-in-out infinite alternate;
+}
+body::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain);
+}
+@keyframes drift { from { transform: translate3d(-4%, -2.5%, 0) scale(1); } to { transform: translate3d(4%, 3%, 0) scale(1.08); } }
+::selection { background: var(--accent); color: var(--on-accent); }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+h1:focus, h1:focus-visible { outline: none; }   /* headings take focus for screen readers only */
+
+/* centred while it fits; starts at the top and scrolls normally when it is taller than the screen */
+.stack { width: 100%; max-width: 500px; margin: auto; }
+.brand { display: flex; justify-content: center; margin: 0 0 22px; }
+.brand a { display: inline-flex; padding: 6px; border-radius: 8px; color: var(--accent); }
+.mark { width: 34px; height: auto; display: block; }
+
+.card { background: var(--card); border: 1px solid var(--card-line); border-radius: 18px; box-shadow: var(--shadow); padding: 34px 34px 30px; outline: none; }
+
+h1 { margin: 0; font: 400 clamp(22px, 5.4vw, 26px)/1.25 var(--display); letter-spacing: -.005em; overflow-wrap: anywhere; text-wrap: balance; text-align: center; }
+.meta { margin: 8px 0 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; text-align: center; }
+.lede { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; text-align: center; }
+/* The expiry reminder: a tinted band in the accent colour so it is the second thing read. */
+.expiry { margin: 18px 0 0; padding: 11px 14px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 9px;
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  color: var(--accent-text); font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+.expiry svg { flex: none; width: 17px; height: 17px; }
+.note { margin: 20px 0 0; padding: 14px 16px; border-radius: 10px; background: var(--tint); font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* buttons */
+.btn { appearance: none; display: flex; align-items: center; justify-content: center; width: 100%;
+  min-height: 48px; padding: 0 20px; border-radius: 10px; cursor: pointer;
+  font: 500 15px/1 var(--sans); text-decoration: none;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+  transition: background .15s ease, border-color .15s ease; }
+.btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn:focus-visible { outline-offset: 3px; border-radius: 10px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.btn.quiet { width: auto; min-height: 44px; padding: 0 16px; font-size: 14px; border-color: var(--field-line); background: transparent; color: var(--ink); }
+.btn.quiet:hover { background: var(--wash); border-color: var(--ink); }
+
+.actions { margin: 24px 0 0; }
+.hint { margin: 12px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+
+/* save-all progress: one bar, one line, Stop */
+.bar { height: 4px; border-radius: 2px; overflow: hidden; background: var(--rule); }
+.bar i { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--accent); transition: transform .25s linear; }
+.progress { padding-top: 12px; }
+.progress-row { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.progress-line { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+
+/* file list */
+.files { list-style: none; margin: 22px 0 0; padding: 10px 0 0; border-top: 1px solid var(--rule); }
+.file { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px;
+  min-height: 44px; margin: 0 -12px; padding: 9px 12px; border-radius: 8px;
+  color: inherit; text-decoration: none; font-size: 14px; line-height: 1.4; transition: background .15s ease; }
+.file:hover { background: var(--wash); }
+.file:focus-visible { outline-offset: -2px; border-radius: 8px; }
+.fname { overflow-wrap: anywhere; }
+.fname .dir { color: var(--muted); }
+.fsize { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.file-status { grid-column: 1 / -1; margin-top: 1px; color: var(--muted); font-size: 12.5px; }
+.more { appearance: none; border: 0; background: none; cursor: pointer; min-height: 44px; margin: 2px -12px 0; padding: 0 12px; border-radius: 8px;
+  font: 500 14px/1 var(--sans); color: var(--accent); }
+.more:hover { background: var(--wash); }
+
+/* password */
+.field { margin: 22px 0 0; display: grid; gap: 10px; }
+.field input { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--field-line); background: var(--card); color: var(--ink); font: 400 16px/1 var(--sans); }
+.field input::placeholder { color: var(--muted); opacity: 1; }
+.field input:focus-visible { outline-offset: 1px; border-color: var(--accent); border-radius: 10px; }
+.form-error { margin: 12px 0 0; font-size: 14px; font-weight: 500; }
+.form-error:empty { display: none; }
+
+/* loading */
+.loading .bar { margin: 20px 0 4px; height: 3px; }
+.loading .bar i { transform: none; width: 40%; background: linear-gradient(90deg, transparent, var(--accent), transparent); animation: sweep 1.2s ease-in-out infinite; }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+.state { animation: rise .35s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.foot { margin: 18px 0 0; text-align: center; font-size: 12px; }
+.foot a { display: inline-block; padding: 6px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+.foot a:hover { color: var(--ink); }
+
+@media (max-width: 560px) {
+  body { padding: 24px 16px 20px; }
+  .brand { margin-bottom: 18px; }
+  .card { padding: 26px 22px 22px; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .loading .bar i { width: 100%; opacity: .5; }
+}
+
+/* ---------- upload page ---------- */
+.drop { margin: 22px 0 0; padding: 26px 18px 22px; border: 1.5px dashed var(--field-line); border-radius: 14px; text-align: center;
+  transition: border-color .15s ease, background .15s ease; }
+.drop.over { border-color: var(--accent); border-style: solid; background: var(--accent-soft); }
+.drop-icon { width: 30px; height: 30px; color: var(--accent); display: block; margin: 0 auto 10px; }
+.drop-title { margin: 0; font-size: 15.5px; font-weight: 500; }
+.drop-actions { margin: 16px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.drop-actions .btn { width: auto; flex: 1 1 128px; max-width: 200px; min-height: 46px; padding: 0 10px; font-size: 14.5px; white-space: nowrap; }
+#expiry { text-wrap: balance; }
+.drop.compact { padding: 16px 16px 16px; }
+.drop.compact .drop-icon { display: none; }
+.drop.compact .drop-title { font-size: 14px; color: var(--muted); font-weight: 400; }
+.drop.compact .drop-actions { margin-top: 12px; }
+.drop.compact .drop-actions .btn { min-height: 44px; }
+.drop.compact .drop-actions .btn:not(.quiet) { border-color: var(--field-line); background: transparent; color: var(--ink); }
+.drop.compact .drop-actions .btn:not(.quiet):hover { background: var(--wash); border-color: var(--ink); }
+
+.progress { margin: 20px 0 0; padding-top: 0; }
+.keep { margin-top: 10px; }
+.done-box { margin: 18px 0 0; padding: 12px 14px; border-radius: 10px; display: flex; align-items: flex-start; gap: 10px;
+  background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--ink); font-size: 14.5px; line-height: 1.45; }
+.done-box svg { flex: none; width: 19px; height: 19px; margin-top: 1px; color: var(--accent-text); }
+.done-box strong { font-weight: 600; display: block; }
+.done-box #done-text:empty { display: none; }
+.fatal { margin-top: 18px; }
+.notice { margin: 14px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.notice .hint { margin: 0; }
+.notice .btn { flex: none; }
+
+.ulist.scroll { max-height: 304px; overflow-y: auto; overscroll-behavior: contain; margin-right: -12px; padding-right: 12px; }
+.ulist.scroll:focus-visible { outline-offset: 2px; border-radius: 8px; }
+.urow { cursor: default; }
+.urow:hover { background: none; }
+.urow .file-status { display: flex; align-items: center; flex-wrap: wrap; column-gap: 6px; }
+.urow.failed .file-status { color: var(--ink); font-weight: 500; }
+.urow.done .file-status, .urow.already .file-status { color: var(--accent-text); }
+.linkbtn { appearance: none; border: 0; background: none; cursor: pointer; min-height: 44px; padding: 0 10px; margin: -8px 0; border-radius: 8px;
+  font: 600 13px/1 var(--sans); color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.linkbtn:hover { background: var(--wash); }
+.more-line { margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="stack">
+  <header class="brand">
+    <a href="https://laddybuck.me/" aria-label="LaddyBox, by Laddybuck Inc. Go to laddybuck.me">
+      <svg class="mark" viewBox="0 0 729.1 738.3" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M694.6,39.3C692.1,37.2 686.6,32.8 681.9,29.6C677.4,26.3 671.7,23.1 667.2,19.8C662.6,16.4 657.2,11.5 654.4,9.4C651.6,7.3 651.6,7.6 650.4,7.0C649.2,6.4 652.1,6.7 647.4,5.9C642.7,5.1 630.1,3.0 622.2,2.1C614.2,1.2 605.2,0.8 599.6,0.6C594.2,0.3 596.4,0.0 589.2,0.6C581.9,1.3 562.4,3.5 555.9,4.4C549.6,5.4 554.4,4.3 550.6,6.0C547.1,7.7 539.8,12.6 534.2,14.8C528.6,17.1 521.9,17.6 516.6,19.5C511.4,21.4 508.6,23.8 502.9,26.3C497.2,28.9 489.1,31.7 482.6,34.8C476.4,37.9 469.9,42.1 464.6,45.0C459.4,47.8 455.1,49.5 451.2,51.9C447.4,54.2 444.6,56.4 441.4,59.3C438.4,62.2 437.2,64.8 432.4,69.3C427.6,73.8 417.8,81.4 412.4,86.3C407.1,91.3 402.9,95.9 400.1,99.0C397.1,102.2 397.2,101.7 394.9,105.0C392.7,108.4 389.4,114.1 386.6,119.3C383.7,124.5 380.9,129.0 378.1,136.0C375.4,143.0 371.9,155.2 370.0,161.3C368.1,167.4 367.5,169.9 366.7,172.8C366.0,175.7 366.1,175.0 365.7,178.6C365.3,182.1 364.5,189.7 364.2,194.3C363.9,198.9 363.3,199.2 363.9,206.0C364.5,212.9 366.9,228.3 367.6,235.6C368.3,242.8 368.3,241.7 367.9,249.3C367.5,256.9 366.3,271.0 365.3,281.0C364.4,291.0 362.3,300.6 361.9,309.3C361.5,318.0 363.0,326.8 362.9,333.3C362.8,339.8 361.6,341.4 361.4,348.0C361.2,354.7 362.4,357.5 361.9,373.3C361.3,389.1 359.1,429.2 358.1,442.8C357.1,456.4 356.5,452.0 355.8,455.0C355.2,458.1 355.1,458.4 354.0,461.3C352.9,464.2 351.3,468.3 349.3,472.6C347.4,476.8 344.5,482.8 342.2,487.0C339.9,491.3 339.7,492.3 335.3,497.8C330.9,503.3 323.4,511.8 315.9,519.8C308.4,527.8 297.9,538.9 290.2,545.5C282.4,552.2 276.6,555.2 269.4,559.7C262.2,564.2 251.8,570.0 246.9,572.4C242.0,574.7 242.6,573.6 239.9,573.9C237.2,574.3 233.7,574.6 230.9,574.6C228.1,574.5 225.5,574.2 223.2,573.7C220.8,573.2 218.4,572.4 216.6,571.5C214.9,570.5 213.6,569.2 212.9,568.0C212.1,566.9 211.9,566.5 212.1,564.3C212.3,562.1 213.1,557.4 213.9,554.6C214.7,551.7 215.7,549.7 216.9,547.0C218.0,544.4 218.4,543.3 221.0,538.6C223.6,533.8 230.2,522.9 232.5,518.8C234.7,514.7 233.9,515.7 234.5,514.0C235.0,512.4 235.1,512.8 235.6,508.8C236.1,504.8 236.9,494.1 237.5,490.0C238.0,486.0 237.9,487.5 239.1,484.6C240.2,481.6 243.4,477.7 244.5,472.6C245.5,467.4 244.3,459.5 245.3,453.6C246.3,447.6 249.4,444.4 250.6,437.0C251.8,429.7 252.1,424.2 252.6,409.6C253.2,394.9 253.3,363.9 253.9,349.3C254.5,334.7 256.0,328.2 256.4,321.8C256.7,315.4 255.8,314.2 255.9,310.8C256.0,307.4 256.8,305.0 256.9,301.3C257.0,297.6 257.1,297.8 256.6,288.8C256.1,279.8 254.7,257.8 253.9,247.0C253.0,236.3 251.9,232.6 251.4,224.0C251.0,215.5 250.8,202.9 251.2,195.8C251.5,188.7 252.6,188.3 253.6,181.3C254.6,174.3 255.9,160.9 257.2,153.8C258.5,146.7 259.6,143.9 261.2,138.6C262.9,133.2 265.6,125.3 266.9,121.8C268.2,118.3 265.4,123.0 269.1,117.8C272.8,112.6 284.7,96.4 289.1,90.6C293.4,84.7 293.6,84.7 295.3,82.8C296.9,80.9 297.3,80.3 299.2,78.9C301.0,77.5 299.2,77.0 306.6,74.4C314.1,71.8 336.0,65.7 343.6,63.2C351.3,60.7 350.2,60.6 352.6,59.5C355.1,58.3 355.1,58.5 358.4,56.4C361.7,54.3 367.5,50.6 372.6,46.6C377.8,42.7 383.9,36.4 389.2,32.6C394.4,28.9 401.1,26.4 404.4,23.9C407.8,21.4 408.7,19.2 409.7,17.8C410.7,16.4 410.4,16.3 410.4,15.6C410.4,14.8 410.4,14.0 410.1,13.3C409.9,12.6 409.4,11.9 409.1,11.3C408.6,10.8 408.2,10.3 407.4,9.9C406.6,9.5 408.1,8.5 404.2,9.1C400.2,9.7 394.4,12.1 383.6,13.7C372.9,15.3 350.9,17.4 339.4,18.5C327.9,19.6 325.4,19.7 314.9,20.0C304.4,20.4 286.1,20.2 276.2,20.8C266.2,21.4 261.7,23.0 255.4,23.5C249.1,24.0 245.0,24.8 238.2,23.8C231.3,22.8 219.1,19.0 214.2,17.6C209.2,16.3 211.8,17.0 208.6,15.6C205.5,14.2 199.1,10.8 195.4,9.3C191.7,7.7 189.4,7.1 186.6,6.3C183.9,5.6 182.9,5.2 179.2,4.6C175.4,4.0 171.1,3.4 163.9,2.9C156.7,2.3 144.9,1.2 135.9,1.1C126.9,0.9 117.1,1.4 109.9,1.8C102.7,2.3 97.2,2.9 92.9,3.7C88.6,4.5 88.1,4.9 84.2,6.7C80.2,8.6 74.7,11.5 69.2,14.9C63.6,18.3 55.6,23.9 50.6,27.0C45.7,30.1 42.4,31.8 39.6,33.5C36.9,35.3 38.2,33.4 34.4,37.6C30.6,41.8 21.1,51.8 16.9,58.8C12.7,65.8 10.7,75.0 9.1,79.8C7.5,84.6 7.8,81.6 7.2,87.3C6.6,93.0 5.5,108.9 5.4,113.8C5.3,118.7 5.7,115.7 6.4,116.5C7.1,117.4 8.5,118.5 9.6,118.9C10.8,119.3 11.9,119.4 13.2,118.9C14.4,118.5 16.1,117.3 17.1,116.3C18.1,115.3 18.2,115.3 19.3,113.0C20.5,110.8 22.7,105.5 24.0,103.0C25.3,100.6 25.6,100.2 27.0,98.6C28.4,96.9 30.1,94.9 32.4,92.9C34.7,90.8 38.1,87.9 40.6,86.1C43.2,84.4 44.9,83.8 47.9,82.6C50.9,81.3 55.3,79.8 58.4,78.8C61.5,77.8 63.9,77.3 66.6,76.8C69.4,76.2 71.7,75.5 74.9,75.6C78.1,75.7 80.9,75.8 85.9,77.3C90.9,78.9 99.7,83.0 105.2,84.8C110.6,86.6 113.2,86.7 118.4,88.2C123.6,89.8 131.6,92.8 136.4,94.2C141.2,95.6 143.7,95.9 147.2,96.5C150.6,97.1 152.6,97.4 157.2,97.7C161.7,98.1 166.0,98.7 174.6,98.8C183.3,98.9 203.0,98.4 208.9,98.4C214.8,98.5 209.7,98.6 210.3,99.2C210.9,99.7 212.0,100.7 212.5,101.8C213.0,102.9 213.5,104.1 213.4,105.6C213.3,107.0 214.3,107.2 211.9,110.6C209.5,113.9 201.6,122.3 199.0,125.6C196.4,128.8 198.3,125.8 196.5,129.8C194.6,133.8 191.7,141.7 188.1,149.3C184.4,156.9 179.3,164.7 174.5,175.6C169.7,186.4 162.1,206.3 159.1,214.3C156.1,222.3 157.4,219.0 156.6,223.3C155.7,227.6 154.6,234.8 154.0,239.8C153.3,244.8 152.9,247.6 152.7,253.6C152.4,259.6 152.5,271.6 152.3,275.8C152.2,280.0 152.2,277.7 151.9,278.6C151.6,279.4 151.4,280.0 150.5,281.0C149.7,282.1 147.8,283.8 146.9,284.6C146.0,285.3 150.5,285.3 144.9,285.5C139.3,285.7 119.9,285.5 113.2,285.6C106.4,285.7 106.6,285.6 104.2,286.1C101.6,286.5 102.5,286.2 98.2,288.2C93.8,290.3 83.7,295.9 77.9,298.6C72.1,301.3 66.6,302.8 63.4,304.4C60.2,306.0 61.9,305.2 58.6,308.1C55.4,311.0 48.7,317.7 43.9,321.8C39.1,325.8 32.4,330.1 29.8,332.3C27.2,334.6 29.1,332.8 28.2,335.3C27.3,337.8 25.5,344.6 24.4,347.6C23.3,350.5 22.1,351.7 21.6,353.0C21.1,354.4 21.3,354.9 21.5,355.8C21.7,356.7 22.1,357.5 22.8,358.2C23.5,358.9 24.8,359.7 25.6,360.1C26.5,360.5 24.8,360.8 28.2,360.5C31.5,360.2 40.7,359.4 45.9,358.2C51.1,357.1 55.3,354.7 59.2,353.5C63.0,352.3 64.6,351.8 69.2,351.1C73.7,350.4 81.9,349.6 86.6,349.3C91.4,349.0 94.7,349.2 97.9,349.3C101.1,349.5 103.5,349.9 105.9,350.4C108.3,350.8 107.7,350.3 112.4,351.9C117.1,353.5 129.7,358.1 134.2,360.0C138.6,361.9 137.4,361.9 139.2,363.3C140.9,364.6 142.1,365.8 144.4,368.3C146.7,370.8 151.0,375.4 153.0,378.0C155.1,380.7 155.9,382.4 156.7,384.0C157.6,385.7 157.3,385.0 158.1,387.8C158.9,390.6 160.5,396.0 161.2,401.0C162.0,406.1 162.6,414.4 162.6,418.0C162.7,421.7 162.2,421.4 161.8,422.8C161.3,424.2 160.6,425.3 159.8,426.6C159.0,427.8 158.2,429.0 156.9,430.3C155.6,431.5 153.7,433.1 151.9,434.1C150.1,435.1 149.8,435.9 146.2,436.4C142.5,436.9 133.5,436.8 129.9,437.1C126.3,437.4 126.1,437.7 124.6,438.1C123.2,438.5 127.2,436.0 121.2,439.6C115.1,443.3 95.0,455.2 88.2,459.9C81.3,464.7 82.2,465.5 80.1,468.0C77.9,470.6 76.8,472.4 75.5,475.3C74.1,478.2 73.0,481.0 71.9,485.6C70.8,490.0 69.4,498.6 69.0,502.3C68.6,506.0 69.0,506.3 69.5,508.0C70.1,509.8 71.5,512.0 72.2,513.0C72.9,513.9 73.0,513.6 73.6,513.8C74.3,514.0 75.0,514.2 75.9,514.2C76.8,514.2 75.8,515.4 79.2,513.8C82.5,512.1 91.8,506.7 96.2,504.4C100.5,502.2 102.5,501.4 105.4,500.2C108.3,499.0 111.7,497.8 113.6,497.2C115.6,496.6 115.6,496.6 116.9,496.6C118.2,496.5 119.6,496.6 121.2,496.8C122.7,497.1 124.3,497.3 126.2,498.0C128.0,498.7 129.8,499.6 132.2,501.1C134.5,502.6 137.9,505.1 140.4,507.0C142.9,509.0 145.3,511.2 146.9,512.8C148.5,514.4 149.2,515.3 149.9,516.6C150.7,517.8 151.1,518.6 151.4,520.0C151.8,521.5 152.0,522.7 152.1,525.0C152.2,527.4 152.3,531.3 152.1,534.0C151.9,536.8 151.6,539.4 151.1,541.8C150.5,544.2 149.8,546.2 148.9,548.3C148.0,550.4 149.0,550.4 145.9,554.6C142.7,558.7 134.1,567.4 129.8,573.0C125.5,578.7 123.2,584.4 120.0,588.6C116.9,592.7 113.8,595.1 110.9,597.7C108.0,600.3 106.0,601.8 102.6,604.2C99.3,606.6 97.7,608.3 90.6,612.2C83.6,616.1 68.6,623.0 60.2,627.5C51.6,632.0 45.4,635.3 39.6,639.1C33.9,642.8 29.4,646.8 25.6,649.9C21.9,653.0 18.9,655.7 16.9,657.6C14.9,659.5 15.6,658.6 13.9,661.3C12.2,664.0 8.5,670.6 6.6,674.0C4.7,677.6 3.6,680.1 2.7,682.3C1.8,684.5 1.6,685.1 1.2,687.0C0.9,689.0 0.7,690.1 0.7,694.0C0.7,698.0 0.0,704.3 1.3,710.6C2.5,716.8 6.6,727.3 8.2,731.3C9.7,735.3 9.8,733.8 10.7,734.8C11.5,735.7 12.6,736.5 13.4,737.0C14.2,737.6 14.6,737.8 15.6,738.0C16.7,738.2 18.3,738.3 19.6,738.3C21.0,738.3 22.4,738.1 23.6,737.8C24.9,737.6 25.6,737.4 26.9,736.9C28.2,736.3 29.6,735.7 31.2,734.6C32.7,733.5 34.7,731.5 35.9,730.0C37.2,728.6 37.8,727.4 38.7,725.8C39.5,724.2 39.8,723.9 41.1,720.3C42.4,716.7 45.2,708.1 46.3,704.0C47.4,700.0 47.3,701.1 47.6,695.8C47.9,690.5 47.8,677.0 48.0,672.3C48.2,667.6 48.3,669.3 48.9,667.6C49.5,665.8 50.4,663.6 51.5,661.8C52.6,660.0 54.0,658.1 55.6,656.6C57.3,655.1 58.9,654.0 61.2,652.8C63.4,651.5 65.9,650.5 69.4,649.3C72.9,648.1 77.2,646.6 81.9,645.7C86.6,644.8 91.5,644.1 97.9,643.8C104.3,643.5 114.3,644.2 120.4,643.8C126.5,643.4 128.9,641.9 134.4,641.6C139.9,641.3 145.8,642.2 153.4,641.8C161.0,641.4 172.8,639.7 180.2,639.3C187.5,638.9 189.5,639.1 197.6,639.3C205.8,639.5 214.9,639.5 229.2,640.3C243.4,641.1 269.0,643.6 282.9,644.0C296.8,644.5 304.9,642.7 312.6,642.9C320.4,643.0 323.9,643.7 329.2,645.1C334.4,646.4 338.7,649.3 344.2,651.0C349.6,652.7 357.9,654.3 361.6,655.3C365.4,656.4 361.5,656.2 366.4,657.0C371.3,657.8 383.9,658.2 391.2,660.2C398.4,662.1 405.7,667.1 409.9,668.9C414.1,670.6 412.6,669.9 416.2,670.5C419.7,671.2 426.9,671.3 431.4,672.7C435.9,674.0 440.6,677.4 443.2,678.6C445.8,679.8 444.1,679.5 447.4,680.1C450.7,680.8 459.4,682.1 463.2,682.5C466.9,682.9 467.6,683.0 470.2,682.7C472.8,682.5 476.2,681.9 479.2,681.2C482.1,680.5 484.1,679.6 487.9,678.7C491.8,677.8 497.2,677.4 502.6,675.7C508.1,673.9 515.8,670.5 520.6,668.2C525.6,665.9 527.2,665.4 531.6,661.9C536.1,658.4 543.4,650.5 547.4,647.3C551.4,644.2 553.6,644.0 555.9,643.1C558.2,642.2 559.1,642.0 561.2,641.9C563.2,641.8 565.9,642.6 568.2,642.5C570.4,642.3 571.4,641.9 574.4,640.9C577.4,639.9 575.4,640.9 585.9,636.4C596.4,631.9 627.9,617.9 637.4,613.8C646.9,609.8 640.6,612.7 642.9,612.1C645.2,611.6 647.6,611.6 651.4,610.5C655.2,609.4 662.1,606.5 665.9,605.3C669.7,604.1 669.1,605.3 674.4,603.5C679.8,601.6 691.1,596.2 698.4,594.4C705.7,592.6 714.2,593.2 718.2,592.7C722.1,592.2 720.9,591.9 722.2,591.4C723.4,590.8 724.6,590.1 725.4,589.3C726.4,588.4 727.1,587.2 727.6,586.3C728.1,585.4 728.1,589.8 728.4,583.8C728.6,577.8 729.1,560.6 728.9,550.6C728.7,540.5 728.4,534.2 727.4,523.6C726.4,512.9 724.1,493.8 723.4,486.6C722.8,479.3 723.2,483.2 723.4,480.0C723.6,476.9 724.4,475.0 724.6,467.6C724.9,460.0 724.6,446.1 724.9,435.0C725.2,424.0 726.4,409.4 726.4,401.3C726.6,393.2 725.9,390.0 725.6,386.6C725.2,383.1 726.2,386.1 724.1,380.8C722.1,375.5 716.4,360.6 713.1,354.8C710.1,349.0 708.6,349.0 705.4,345.8C702.2,342.6 698.6,339.1 694.2,335.4C689.8,331.8 685.9,328.3 679.4,323.9C672.9,319.5 660.9,312.2 655.2,308.9C649.4,305.6 650.6,306.2 645.2,304.2C639.7,302.3 626.9,298.8 622.4,297.1C617.9,295.4 619.2,295.1 618.4,294.0C617.4,293.0 617.4,292.1 617.2,290.8C617.1,289.5 617.1,287.6 617.7,286.0C618.4,284.5 617.6,284.3 620.7,281.3C624.1,278.3 632.7,272.5 637.4,268.3C642.1,264.0 644.2,260.5 648.7,255.8C653.2,251.1 659.4,245.6 664.4,240.0C669.6,234.6 674.8,228.5 679.4,222.8C683.9,217.1 688.7,210.5 691.8,205.8C694.9,201.1 695.6,200.0 698.1,194.8C700.7,189.6 704.7,180.7 707.4,174.8C709.9,168.9 711.4,165.3 713.6,159.3C715.9,153.3 719.4,143.1 720.7,139.0C722.1,135.0 721.6,137.8 721.6,135.0C721.7,132.3 721.8,127.0 721.4,122.6C720.9,118.1 719.4,114.2 718.7,108.6C718.1,102.9 717.7,93.8 717.1,88.6C716.4,83.3 715.9,80.4 714.9,76.8C713.9,73.2 713.2,71.1 711.1,67.0C709.1,63.0 704.6,56.7 702.4,52.6C699.9,48.4 698.2,44.5 696.9,42.3C695.6,40.1 697.1,41.5 694.6,39.3ZM527.4,513.1C528.9,512.4 527.8,511.8 533.4,510.8C539.1,509.9 550.7,507.2 561.2,507.3C571.6,507.4 587.4,510.5 595.9,511.7C604.4,512.8 608.9,513.5 612.2,514.4C615.4,515.3 614.7,516.1 615.6,516.9C616.6,517.8 617.2,518.7 617.9,519.6C618.6,520.4 619.1,521.1 619.4,522.0C619.8,523.0 619.9,520.6 620.2,525.3C620.6,530.0 620.7,544.0 621.2,550.6C621.7,557.0 622.8,561.6 623.1,564.3C623.4,567.0 623.2,565.6 622.9,566.6C622.6,567.6 622.6,568.7 621.4,570.3C620.2,571.9 617.7,574.7 615.9,576.2C614.1,577.8 615.6,577.0 610.9,579.7C606.2,582.5 593.6,589.3 587.4,592.5C581.4,595.6 579.4,597.9 574.4,598.8C569.4,599.6 561.1,598.2 557.4,597.7C553.7,597.3 553.9,596.8 552.2,596.1C550.4,595.5 549.6,595.2 547.2,593.6C544.7,592.0 541.1,589.6 537.6,586.7C534.2,583.9 529.1,579.3 526.4,576.6C523.8,573.8 522.8,572.2 521.6,570.0C520.4,567.9 520.1,566.1 519.6,563.8C518.9,561.5 518.4,558.7 518.1,556.0C517.7,553.4 517.6,552.8 517.4,547.8C517.4,542.8 517.4,530.3 517.6,526.0C517.7,521.8 518.4,523.4 518.8,522.3C519.2,521.2 519.4,520.7 520.4,519.6C521.4,518.4 523.2,516.4 524.4,515.3C525.6,514.3 525.9,513.9 527.4,513.1ZM615.1,419.0C615.7,419.9 616.1,420.6 616.6,421.8C616.9,423.0 617.2,423.5 617.6,426.0C618.1,428.6 618.4,433.5 618.8,437.0C619.4,440.6 620.6,443.9 621.1,447.3C621.6,450.7 621.6,454.0 621.6,457.6C621.7,461.1 621.6,465.6 621.4,468.6C621.2,471.5 621.1,473.0 620.6,475.0C620.1,477.1 618.9,479.6 618.1,481.0C617.1,482.5 616.6,483.0 615.2,483.9C613.8,484.8 611.4,485.8 609.6,486.4C607.9,486.9 607.1,486.9 604.6,487.0C602.2,487.2 599.9,487.4 594.9,487.0C589.9,486.6 578.8,484.9 574.4,484.6C570.1,484.2 572.7,484.1 568.4,484.8C564.1,485.5 553.2,487.9 548.4,488.7C543.6,489.6 542.6,489.7 539.9,489.8C537.4,489.8 535.4,489.7 532.9,489.2C530.4,488.7 526.7,487.5 524.9,486.8C523.1,486.1 523.1,485.8 521.9,484.8C520.8,483.7 519.2,482.0 518.4,480.6C517.4,479.1 516.9,481.3 516.7,476.3C516.6,471.3 517.4,458.3 517.1,450.6C517.1,442.8 516.1,433.7 515.9,429.8C515.8,425.9 516.2,428.0 516.6,427.0C516.9,426.1 517.1,425.4 518.1,424.3C519.1,423.2 521.4,421.2 522.4,420.4C523.6,419.6 520.4,419.7 524.4,419.6C528.4,419.5 540.2,419.9 546.6,419.8C553.2,419.7 556.1,419.5 563.4,419.0C570.8,418.5 583.6,417.7 590.9,417.0C598.2,416.3 603.8,415.2 607.4,415.1C611.1,415.0 611.1,415.8 612.4,416.5C613.7,417.1 614.4,418.2 615.1,419.0ZM617.6,349.3C618.2,350.8 618.4,351.8 618.8,354.0C619.2,356.3 619.6,360.1 619.9,362.6C620.1,365.0 620.2,366.2 620.1,368.8C620.1,371.4 619.9,375.2 619.6,378.0C619.2,380.9 619.1,383.8 617.9,386.0C616.8,388.3 616.8,390.0 613.1,391.5C609.6,393.0 602.1,394.0 596.2,395.1C590.2,396.3 582.6,397.5 577.4,398.2C572.2,398.9 569.6,399.1 565.2,399.3C560.8,399.5 556.6,399.5 551.4,399.5C546.2,399.5 537.8,399.5 533.9,399.3C530.1,399.1 529.9,398.9 527.9,398.3C525.9,397.7 523.6,396.5 522.2,395.7C520.8,394.9 520.6,394.2 519.8,393.3C519.2,392.4 518.7,392.6 518.1,390.6C517.6,388.6 516.6,384.3 516.2,381.3C515.9,378.3 516.1,375.9 516.2,372.8C516.4,369.7 516.8,365.3 517.4,362.6C518.1,359.8 518.9,357.8 519.8,356.0C520.7,354.3 521.6,353.1 522.8,351.8C524.1,350.5 523.6,350.5 526.9,348.1C530.4,345.7 539.1,340.0 543.2,337.4C547.2,334.9 548.2,334.1 551.4,332.8C554.6,331.4 558.2,330.1 562.6,329.4C567.1,328.7 569.9,326.3 577.9,328.4C585.9,330.5 604.4,339.1 610.4,341.9C616.6,344.7 613.4,344.1 614.6,345.3C615.8,346.5 616.8,347.8 617.6,349.3ZM545.9,49.9C547.9,50.9 550.1,51.8 553.4,54.6C556.8,57.3 561.2,61.9 566.4,66.2C571.6,70.6 580.4,76.9 584.4,80.8C588.6,84.7 588.8,86.1 591.2,89.8C593.6,93.5 595.6,95.8 598.8,103.0C602.1,110.3 608.1,125.2 610.7,133.6C613.6,141.9 614.1,148.6 615.2,153.0C616.4,157.5 617.1,156.6 617.6,160.0C617.9,163.5 618.1,166.7 617.9,173.6C617.7,180.4 616.6,194.9 616.1,201.0C615.6,207.2 615.1,208.1 614.6,210.3C614.1,212.5 615.4,210.4 613.4,214.0C611.4,217.7 605.4,226.1 602.2,232.0C599.1,238.0 596.4,246.1 594.7,249.8C593.1,253.5 593.1,253.0 592.4,254.3C591.4,255.6 591.9,255.2 589.7,257.8C587.4,260.4 585.7,263.5 578.9,269.8C572.1,276.1 556.6,289.4 548.9,295.6C541.4,301.8 536.6,304.7 533.2,307.0C529.8,309.2 530.4,308.5 528.9,309.1C527.4,309.7 525.7,310.2 524.4,310.4C523.1,310.6 522.1,310.6 520.9,310.2C519.8,309.8 518.6,309.2 517.7,308.3C516.8,307.3 516.1,305.9 515.4,304.6C514.8,303.2 514.6,302.1 514.2,300.3C513.9,298.5 513.7,295.8 513.7,293.8C513.6,291.8 513.6,292.4 513.9,288.6C514.4,284.7 515.9,278.3 516.4,270.8C516.8,263.3 516.7,250.6 516.6,243.8C516.6,237.0 516.4,233.7 515.8,229.8C515.4,225.9 514.4,222.4 513.8,220.6C513.4,218.7 513.4,219.4 512.6,218.6C511.9,217.7 510.6,216.4 509.4,215.7C508.4,215.0 507.2,214.6 506.2,214.3C505.2,214.1 504.4,214.0 503.4,214.1C502.4,214.1 501.2,214.3 500.2,214.6C499.1,214.9 498.1,215.4 497.2,216.0C496.4,216.6 495.4,217.5 494.8,218.3C494.2,219.1 493.8,219.4 493.4,221.0C492.8,222.7 492.1,224.4 491.7,228.0C491.4,231.7 491.1,237.4 490.9,243.0C490.8,248.7 490.9,256.1 491.2,261.8C491.4,267.5 492.4,271.7 492.4,277.0C492.4,282.4 491.6,287.5 491.4,293.8C491.2,300.1 491.1,305.8 491.4,315.0C491.7,324.3 493.1,339.7 493.4,349.0C493.7,358.4 493.7,357.8 493.4,371.0C493.1,384.3 491.7,415.0 491.6,428.6C491.6,442.0 492.7,444.5 492.9,452.0C493.1,459.6 493.4,463.0 492.9,473.8C492.6,484.6 490.8,504.4 490.7,517.0C490.6,529.7 492.4,542.7 492.4,549.6C492.4,556.4 491.2,556.0 490.6,558.0C489.8,560.1 489.4,560.5 488.2,561.8C487.2,563.1 485.8,564.9 484.2,566.1C482.6,567.3 480.1,568.5 478.4,569.2C476.7,569.8 475.4,570.0 474.2,570.1C473.1,570.2 473.6,570.3 471.6,569.7C469.8,569.1 465.7,567.1 463.2,566.2C460.6,565.3 463.1,565.7 456.4,564.4C449.7,563.1 436.4,559.7 422.9,558.6C409.4,557.5 384.9,557.5 375.2,557.8C365.4,558.2 368.6,559.8 364.4,560.7C360.2,561.6 353.2,562.8 349.9,563.2C346.6,563.6 346.1,563.4 344.4,563.2C342.7,563.1 341.1,562.5 339.9,562.0C338.7,561.5 337.7,560.9 336.9,560.2C336.2,559.5 335.8,558.8 335.6,557.8C335.4,556.8 335.3,555.3 335.6,554.3C335.9,553.3 336.2,552.6 337.4,551.6C338.7,550.6 341.1,549.2 343.2,548.3C345.2,547.3 348.0,546.7 349.9,545.9C351.8,545.2 351.8,545.6 354.6,543.6C357.5,541.6 363.8,536.4 367.2,534.0C370.5,531.5 370.4,532.5 374.9,529.0C379.4,525.4 387.4,518.5 393.9,512.8C400.4,507.0 409.4,499.1 414.1,494.3C418.7,489.5 419.6,487.3 421.9,483.8C424.4,480.3 425.8,478.6 428.4,473.6C430.8,468.5 434.1,459.9 437.1,453.6C439.9,447.2 444.1,440.6 445.8,435.6C447.6,430.5 447.7,430.5 447.9,423.3C448.1,416.1 446.8,401.0 446.9,392.6C447.1,384.1 448.4,379.5 448.6,372.6C449.1,365.6 448.8,355.7 448.9,351.0C449.1,346.4 449.1,348.2 449.7,344.6C450.4,340.9 452.4,333.6 453.1,329.0C453.7,324.5 453.6,331.3 453.6,317.3C453.7,303.3 453.4,260.8 453.4,244.8C453.6,228.8 454.4,230.0 454.1,221.0C454.1,212.1 452.9,199.2 452.7,191.3C452.4,183.4 452.6,181.2 452.6,173.6C452.8,165.9 453.1,154.9 453.7,145.3C454.4,135.7 456.1,122.0 456.9,116.0C457.7,110.1 457.6,112.6 458.6,109.6C459.6,106.5 461.6,100.6 462.8,97.6C464.1,94.5 464.8,93.0 466.1,91.0C467.2,89.1 467.8,88.2 469.9,86.0C472.1,83.9 474.7,81.1 478.6,77.9C482.6,74.6 488.8,69.4 493.6,66.5C498.6,63.6 503.4,63.1 507.9,60.6C512.6,58.1 518.4,53.6 521.4,51.7C524.4,49.9 524.1,50.2 525.9,49.6C527.7,49.0 530.2,48.4 532.2,48.2C534.1,47.9 535.9,48.0 537.4,48.1C538.9,48.1 540.1,48.2 541.4,48.6C542.8,48.9 543.9,48.9 545.9,49.9Z"/></svg>
+    </a>
+  </header>
+
+  <main id="main" class="card">
+    <section class="state loading" id="s-loading">
+      <h1 tabindex="-1">Opening your upload link</h1>
+      <div class="bar" aria-hidden="true"><i></i></div>
+    </section>
+
+    <section class="state" id="s-ready" hidden>
+      <h1 id="title" tabindex="-1"></h1>
+      <p class="meta" id="meta"></p>
+      <p class="expiry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="expiry"></span></p>
+      <p class="note" id="note" hidden><span class="sr-only">Note from Laddybuck: </span><span id="note-text"></span></p>
+
+      <p class="done-box" id="done" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16.2 9.6"/></svg><span><strong id="done-title"></strong><span id="done-text"></span></span></p>
+      <p class="form-error fatal" id="fatal" role="alert"></p>
+
+      <div class="drop" id="drop">
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15.5V4.5"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15v3a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></svg>
+        <p class="drop-title" id="drop-title">Drop files or folders here</p>
+        <div class="drop-actions">
+          <button class="btn" id="pick-files" type="button">Choose files</button>
+          <button class="btn quiet" id="pick-folder" type="button">Choose a folder</button>
+        </div>
+        <input id="in-files" type="file" multiple hidden tabindex="-1" aria-hidden="true">
+        <input id="in-folder" type="file" webkitdirectory multiple hidden tabindex="-1" aria-hidden="true">
+      </div>
+
+      <div class="progress" id="progress" hidden>
+        <div class="bar" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="p-bar"><i id="p-fill"></i></div>
+        <div class="progress-row">
+          <p class="progress-line" id="p-line"></p>
+          <button class="btn quiet" id="p-pause" type="button">Pause</button>
+        </div>
+        <p class="hint keep" id="keep">Keep this tab open until the upload finishes.</p>
+      </div>
+
+      <div class="notice" id="notice" hidden>
+        <p class="hint" id="notice-text"></p>
+        <button class="btn quiet" id="retry-all" type="button" hidden>Retry</button>
+      </div>
+
+      <ol class="files ulist" id="files" aria-label="Files you are sending" hidden></ol>
+      <p class="hint more-line" id="more-line" hidden></p>
+    </section>
+
+    <section class="state" id="s-password" hidden>
+      <h1 tabindex="-1">Enter the password</h1>
+      <p class="lede">This upload link is password protected.</p>
+      <form id="pw-form" novalidate>
+        <div class="field">
+          <label class="sr-only" for="pw">Password</label>
+          <input id="pw" type="password" placeholder="Password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          <button class="btn" id="pw-go" type="submit">Open</button>
+        </div>
+        <p class="form-error" id="pw-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="state" id="s-message" hidden>
+      <h1 id="m-title" tabindex="-1"></h1>
+      <p class="lede" id="m-text"></p>
+      <div class="actions" id="m-actions" hidden><button class="btn" id="m-retry" type="button">Try again</button></div>
+    </section>
+  </main>
+
+  <p class="foot"><a href="https://laddybuck.me/">LaddyBox, the File Delivery Service by Laddybuck Inc.</a></p>
+</div>
+<div class="sr-only" role="status" aria-live="polite" id="live"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const PROD_API = "https://laddybuck-send.laddybuck-media.workers.dev";
+  // Local development only: http://127.0.0.1:<port>/upload/?api=self#<token> talks to a mock on the same origin.
+  const isLocal = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+  const params = new URLSearchParams(location.search);
+  const DEV = isLocal && params.get("api") === "self";
+  const API = DEV ? location.origin : PROD_API;
+  const TOKEN_RE = /^[A-Za-z0-9_-]{20,64}$/;
+
+  const SMALL = 8 * 1024 * 1024;        // files up to this size go up in one request
+  const MAX_FILES = 2;                  // files being sent at once
+  const MAX_CHUNKS = 4;                 // requests in flight at once, across those files
+  // A dropped request is normal on some connections, so every request is retried quietly
+  // for this long before its file is marked as failed. (Tests shorten it; never in production.)
+  const GIVE_UP_MS = DEV && params.get("giveup") ? Number(params.get("giveup")) : 10 * 60 * 1000;
+  const BACKOFF_CAP = DEV && params.get("fast") === "1" ? 150 : 30000;
+  const ROW_CAP = 400;                  // rows drawn; a bigger queue is summarised under the list
+
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let token = "", access = "", request = null, serverDone = new Map();
+
+  // ---------- small helpers ----------
+  // The unlocked state lives in memory only, on purpose: refreshing or reopening the page
+  // asks for the password again.
+  const mem = new Map();
+  const accessKey = () => "lbxr:" + token;
+  const aq = (first) => (access ? `${first ? "?" : "&"}a=${encodeURIComponent(access)}` : "");
+
+  function human(n) {
+    const u = ["B", "KB", "MB", "GB", "TB"];
+    let i = 0;
+    while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; } // decimal, like Finder and the LaddyBox app
+    return (i < 2 ? Math.round(n) : n.toFixed(n >= 100 ? 0 : 1)) + " " + u[i];
+  }
+  function timeLeft(sec) {
+    if (!isFinite(sec) || sec <= 0) return "";
+    if (sec < 60) return "less than a minute left";
+    const m = Math.round(sec / 60);
+    if (m < 60) return `about ${m} min left`;
+    return `about ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min left`;
+  }
+  const NB = String.fromCharCode(160);   // non-breaking space
+  // The closing time is always stated in Eastern time (Laddybuck's), with the zone named.
+  function expiryText(expires) {
+    const secs = expires - Date.now() / 1000;
+    const when = new Date(expires * 1000);
+    const time = when.toLocaleTimeString("en-US", { timeZone: "America/Toronto", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).replace(/\s/g, NB);   // "10:08 PM EST" stays on one line
+    if (secs < 3600) return `Uploads close within the hour, at ${time}`;
+    if (secs < 86400) return `Uploads close in ${Math.ceil(secs / 3600)} hours, at ${time}`;
+    const days = Math.floor(secs / 86400);
+    const date = when.toLocaleDateString("en-US", { timeZone: "America/Toronto", weekday: "long", day: "numeric", month: "long" });
+    return `Uploads accepted until ${date} at ${time} ·${NB}${days}${NB}day${days === 1 ? "" : "s"}${NB}left`;
+  }
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+  function announce(text) { const l = $("live"); l.textContent = ""; setTimeout(() => { l.textContent = text; }, 60); }
+
+  function show(id, spoken, { focus = true } = {}) {
+    for (const s of document.querySelectorAll("main > section")) s.hidden = s.id !== "s-" + id;
+    const h = document.querySelector(`#s-${id} h1`);
+    if (focus && id !== "loading" && h) h.focus({ preventScroll: true });
+    if (spoken) announce(spoken);
+    if (focus) window.scrollTo(0, 0);
+  }
+
+  const MESSAGES = {
+    notfound: ["We can’t find that upload link",
+      "The link may be incomplete, or the request has been closed. Check the link you were sent, or ask Laddybuck for a new one.", false],
+    expired: ["This upload link has expired",
+      "Ask Laddybuck for a new link if you still have files to send.", false],
+    network: ["We can’t reach LaddyBox right now",
+      "Check your internet connection, then try again. Your link is still good.", true],
+  };
+  function message(kind) {
+    const [title, text, retry] = MESSAGES[kind];
+    $("m-title").textContent = title;
+    $("m-text").textContent = text;
+    $("m-actions").hidden = !retry;
+    document.title = `${title} · LaddyBox`;
+    show("message", title);
+  }
+
+  // ---------- open the request ----------
+  async function load() {
+    try { token = decodeURIComponent(location.hash.slice(1)); } catch { token = ""; }
+    if (!TOKEN_RE.test(token)) return message("notfound");
+    access = mem.get(accessKey()) || "";
+    show("loading");
+    let res;
+    try { res = await fetch(`${API}/v1/r/${token}${aq(true)}`, { cache: "no-store" }); } catch { return message("network"); }
+    if (res.status === 200) {
+      try { request = await res.json(); } catch { return message("network"); }
+      if (!request || typeof request !== "object") return message("network");
+      return ready();
+    }
+    res.text().catch(() => {});                       // finish the response so the connection is released
+    if (res.status === 401) { access = ""; mem.delete(accessKey()); return askPassword(); }
+    if (res.status === 410) return message("expired");
+    if (res.status === 404) return message("notfound");
+    return message("network");
+  }
+
+  let unlockWaiters = [];           // uploads paused on a password prompt mid-send
+  function askPassword(note) {
+    $("pw").value = "";
+    $("pw-error").textContent = note || "";
+    document.title = "Protected upload link · LaddyBox";
+    show("password", "This upload link is password protected.");
+    $("pw").focus({ preventScroll: true });
+  }
+  function needPassword() {
+    return new Promise((resolve) => {
+      unlockWaiters.push(resolve);
+      if (unlockWaiters.length === 1) { access = ""; mem.delete(accessKey()); askPassword("Enter the password again to carry on sending."); }
+    });
+  }
+
+  $("pw-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pw = $("pw").value, err = $("pw-error"), go = $("pw-go");
+    if (!pw) { err.textContent = "Enter the password to continue."; return; }
+    go.disabled = true; err.textContent = "";
+    try {
+      // text/plain keeps this a "simple" cross-origin request (no preflight); the body is JSON.
+      const res = await fetch(`${API}/v1/r/${token}/unlock`, {
+        method: "POST", cache: "no-store",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ password: pw }),
+      });
+      if (res.status === 200) {
+        access = (await res.json()).access || "";
+        mem.set(accessKey(), access);
+        if (unlockWaiters.length && request) {        // carry on with what was being sent
+          const w = unlockWaiters; unlockWaiters = [];
+          document.title = `${String(request.name || "Send files")} · LaddyBox`;
+          show("ready", "Carrying on.");
+          w.forEach((r) => r());
+          return;
+        }
+        return load();
+      }
+      res.text().catch(() => {});
+      if (res.status === 429) err.textContent = "Too many attempts. Wait 10 minutes, then try again.";
+      else if (res.status === 401) { err.textContent = "That password isn’t right. Check it and try again."; $("pw").select(); }
+      else if (res.status === 410) return message("expired");
+      else if (res.status === 404) return message("notfound");
+      else err.textContent = "Something went wrong. Try again in a moment.";
+    } catch {
+      err.textContent = "We couldn’t reach LaddyBox. Check your connection and try again.";
+    } finally { go.disabled = false; }
+  });
+
+  $("m-retry").addEventListener("click", load);
+  window.addEventListener("hashchange", () => { if (!busy()) { reset(); load(); } });
+
+  // ---------- the request ----------
+  function ready() {
+    const r = request;
+    const name = String(r.name || "Send files to Laddybuck");
+    $("title").textContent = name;
+    document.title = `${name} · LaddyBox`;
+    const done = Array.isArray(r.files) ? r.files : [];
+    serverDone = new Map(done.map((f) => [String(f.p), Number(f.s)]));
+    const bits = [];
+    if (r.maxBytes > 0) bits.push(`Up to ${human(r.maxBytes)}`);
+    if (done.length) bits.push(`${plural(done.length, "file")} received so far`);
+    $("meta").textContent = bits.length ? bits.join(" · ") : "Send your files to Laddybuck";
+    $("expiry").textContent = expiryText(r.expires);
+    const note = String(r.note || "").trim();
+    $("note").hidden = !note;
+    $("note-text").textContent = note;
+    if (!CAN_PICK_FOLDER || COARSE) $("pick-folder").hidden = true;   // phones and tablets pick files, not folders
+    render();
+    show("ready", `${name}. Choose files to send.`);
+  }
+
+  // ---------- the queue ----------
+  // item.state: waiting | uploading | done | already | failed
+  const items = [], byPath = new Map();
+  let paused = false, stopped = "", running = 0, slots = MAX_CHUNKS, sentThisVisit = 0;
+  let slotWaiters = [], openGate = null, gate = null, skippedHidden = 0, skippedBad = 0;
+  const CAN_PICK_FOLDER = "webkitdirectory" in document.createElement("input");
+
+  const busy = () => !stopped && items.some((i) => i.state === "waiting" || i.state === "uploading");
+  function reset() { items.length = 0; byPath.clear(); skippedHidden = skippedBad = sentThisVisit = 0; stopped = ""; paused = false; $("files").textContent = ""; }
+
+  const takeSlot = () => (slots > 0 ? (slots--, Promise.resolve()) : new Promise((r) => slotWaiters.push(r)));
+  const freeSlot = () => { const w = slotWaiters.shift(); if (w) w(); else slots++; };
+  const whilePaused = () => (paused ? gate : Promise.resolve());
+
+  const hidden = (path) => path.split("/").some((s) => s.startsWith("."));
+  const badPath = (path) => !path || path.length > 900 || path.startsWith("/") || /[\u0000-\u001f\\]/.test(path) || path.split("/").some((s) => s === "" || s === "." || s === "..");
+
+  // list: [{ file: File, path: "Folder/clip.mov" }]
+  function addFiles(list) {
+    if (stopped || !request) return;
+    let added = 0;
+    for (const { file, path } of list) {
+      if (hidden(path)) { skippedHidden++; continue; }
+      if (badPath(path)) { skippedBad++; continue; }
+      const old = byPath.get(path);
+      if (old) {
+        if (old.state === "uploading" || old.state === "waiting") continue;
+        if (old.size === file.size && old.lm === file.lastModified && old.state !== "failed") continue;
+        items.splice(items.indexOf(old), 1);
+        if (old.row) old.row.li.remove();
+      }
+      const item = { path, file, size: file.size, lm: file.lastModified, state: "waiting", done: 0, inflight: new Map(), xhrs: new Set(), reason: "", row: null };
+      if (serverDone.get(path) === file.size) item.state = "already";
+      items.push(item); byPath.set(path, item); added++;
+    }
+    if (added) announce(`${plural(added, "file")} added.`);
+    render();
+    pump();
+  }
+
+  function pump() {
+    while (!stopped && running < MAX_FILES) {
+      const next = items.find((i) => i.state === "waiting");
+      if (!next) break;
+      next.state = "uploading"; running++;
+      runFile(next).then(() => { running--; pump(); render(); allDoneCheck(); });
+    }
+    render();
+  }
+
+  // ---------- resume notes (this browser only) ----------
+  const noteKey = (item) => `lbxup:${token}:${item.path}:${item.size}:${item.lm}`;
+  function readNote(item) {
+    try { const n = JSON.parse(localStorage.getItem(noteKey(item)) || "null"); return n && n.uploadId && n.partSize > 0 && n.parts ? n : null; } catch { return null; }
+  }
+  function writeNote(item, note) { try { localStorage.setItem(noteKey(item), JSON.stringify(note)); } catch { /* storage full or blocked: carry on without resume */ } }
+  function dropNote(item) { try { localStorage.removeItem(noteKey(item)); } catch {} }
+
+  // ---------- requests ----------
+  class Stop extends Error { constructor(kind) { super(kind); this.kind = kind; } }
+
+  function put(url, body, item, key) {
+    return new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      item.xhrs.add(x);
+      const end = () => { item.xhrs.delete(x); item.inflight.delete(key); };
+      x.open("PUT", url);
+      x.responseType = "text";
+      x.setRequestHeader("Content-Type", "application/octet-stream");
+      x.upload.onprogress = (e) => { item.inflight.set(key, e.loaded); tick(); };
+      x.onload = () => { end(); let j = null; try { j = JSON.parse(x.responseText); } catch {} resolve({ status: x.status, json: j }); };
+      x.onerror = x.ontimeout = () => { end(); reject(new Error("network")); };
+      x.onabort = () => { end(); const e = new Error("aborted"); e.aborted = true; reject(e); };
+      x.send(body);
+    });
+  }
+  async function post(path, data) {
+    const res = await fetch(`${API}/v1/r/${token}${path}${aq(true)}`, {
+      method: "POST", cache: "no-store", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(data),
+    });
+    let j = null; try { j = await res.json(); } catch {}
+    return { status: res.status, json: j };
+  }
+
+  // Runs one request until it succeeds. Drops, timeouts and server hiccups are retried
+  // quietly with backoff; only a definite answer (or ten minutes of failures) ends it.
+  async function insist(item, fn, { stale } = {}) {
+    let firstFail = 0, n = 0, hard = 0;
+    for (;;) {
+      await whilePaused();
+      if (stopped) throw new Stop(stopped);
+      if (item.cancel) throw new Stop("cancelled");
+      let res = null;
+      try { res = await fn(); } catch (e) { if (e.aborted) continue; }
+      if (res && res.status >= 200 && res.status < 300 && res.json) return res.json;
+      if (res) {
+        const code = res.json && res.json.error;
+        if (res.status === 401) { await needPassword(); continue; }
+        if (res.status === 410) { stopAll("expired"); throw new Stop("expired"); }
+        if (res.status === 404) { stopAll("gone"); throw new Stop("gone"); }
+        if (res.status === 413) throw new Stop("too_big");
+        if (res.status === 400) throw new Stop("bad_path");
+        if (res.status === 409) throw new Stop(code === "size_mismatch" ? "size_mismatch" : "upload_gone");
+        // An upload picked up from an earlier visit that the service no longer knows: start it again.
+        if (stale && stale() && res.status >= 500 && ++hard >= 3) throw new Stop("upload_gone");
+      }
+      if (!firstFail) firstFail = Date.now();
+      if (Date.now() - firstFail > GIVE_UP_MS) throw new Stop("network");
+      n++;
+      await sleep(Math.min(BACKOFF_CAP, 500 * 2 ** Math.min(n, 6)) * (0.75 + Math.random() * 0.5));
+    }
+  }
+
+  async function runFile(item) {
+    const base = `${API}/v1/r/${token}`, p = encodeURIComponent(item.path);
+    item.cancel = false; item.reason = ""; item.done = 0;
+    try {
+      if (item.size <= SMALL) {
+        await takeSlot();
+        try { await insist(item, () => put(`${base}/put?path=${p}&size=${item.size}${aq()}`, item.file, item, 0)); }
+        finally { freeSlot(); }
+      } else {
+        let note = readNote(item), fresh = 0;
+        const resumed = !!note;
+        if (!note) {
+          const r = await insist(item, () => post("/begin", { path: item.path, size: item.size }));
+          if (r.done) { finish(item, "already"); return; }
+          if (!r.uploadId || !(r.partSize > 0)) throw new Stop("other");
+          note = { uploadId: r.uploadId, partSize: r.partSize, parts: {} };
+          writeNote(item, note);
+        }
+        const size = note.partSize, count = Math.ceil(item.size / size);
+        const len = (n) => Math.min(size, item.size - (n - 1) * size);
+        const todo = [];
+        for (let n = 1; n <= count; n++) { if (note.parts[n]) item.done += len(n); else todo.push(n); }
+        tick();
+        const u = encodeURIComponent(note.uploadId);
+        const worker = async () => {
+          for (;;) {
+            const n = todo.shift();
+            if (n === undefined || item.cancel) return;
+            await takeSlot();
+            try {
+              const r = await insist(item,
+                () => put(`${base}/part?path=${p}&uploadId=${u}&n=${n}${aq()}`, item.file.slice((n - 1) * size, (n - 1) * size + len(n)), item, n),
+                { stale: () => resumed && fresh === 0 });
+              if (!r.etag) throw new Stop("other");
+              note.parts[n] = r.etag; fresh++; item.done += len(n);
+              writeNote(item, note); tick();
+            } catch (e) { item.cancel = true; throw e; }
+            finally { freeSlot(); }
+          }
+        };
+        const results = await Promise.allSettled(Array.from({ length: Math.min(MAX_CHUNKS, todo.length) }, worker));
+        const failures = results.filter((r) => r.status === "rejected").map((r) => r.reason);
+        if (failures.length) throw failures.find((e) => !(e instanceof Stop && e.kind === "cancelled")) || failures[0];
+        item.cancel = false;
+        await insist(item, () => post("/complete", {
+          path: item.path, uploadId: note.uploadId, size: item.size,
+          parts: Array.from({ length: count }, (_, i) => ({ partNumber: i + 1, etag: note.parts[i + 1] })),
+        }));
+      }
+      finish(item, "done");
+    } catch (e) {
+      const kind = e instanceof Stop ? e.kind : "other";
+      for (const x of [...item.xhrs]) x.abort();
+      item.inflight.clear();
+      if ((kind === "upload_gone" || kind === "size_mismatch") && !item.restarted) {
+        item.restarted = true; dropNote(item);           // start this file again from the beginning, once
+        return runFile(item);
+      }
+      if (kind === "upload_gone" || kind === "size_mismatch") dropNote(item);
+      item.state = "failed"; item.reason = kind; item.done = 0;
+      if (kind !== "expired" && kind !== "gone") announce(`${item.path.split("/").pop()} couldn’t be sent.`);
+    }
+  }
+
+  function finish(item, state) {
+    dropNote(item);
+    item.state = state; item.done = item.size; item.inflight.clear();
+    serverDone.set(item.path, item.size);
+    if (state === "done") sentThisVisit++;
+  }
+
+  function stopAll(kind) {
+    if (stopped) return;
+    stopped = kind;
+    for (const i of items) {
+      for (const x of [...i.xhrs]) x.abort();
+      if (i.state === "waiting") { i.state = "failed"; i.reason = kind; }
+      if (i.state !== "done" && i.state !== "already") dropNote(i);      // nothing to resume on a closed link
+    }
+    if (paused) { paused = false; if (openGate) openGate(); }
+    announce(kind === "expired" ? "This upload link has expired." : "This upload link is no longer available.");
+    render();
+  }
+
+  function allDoneCheck() {
+    if (busy() || stopped) return;
+    const failed = items.filter((i) => i.state === "failed").length;
+    if (sentThisVisit && !failed) announce(`All done: ${plural(sentThisVisit, "file")} sent to Laddybuck.`);
+  }
+
+  // ---------- pause / resume ----------
+  $("p-pause").addEventListener("click", () => {
+    if (!paused) {
+      paused = true; gate = new Promise((r) => { openGate = r; });
+      for (const i of items) for (const x of [...i.xhrs]) x.abort();
+      announce("Paused.");
+    } else {
+      paused = false; if (openGate) openGate();
+      announce("Carrying on.");
+    }
+    render();
+  });
+
+  $("retry-all").addEventListener("click", () => {
+    for (const i of items) if (i.state === "failed" && retryable(i)) { i.state = "waiting"; i.restarted = false; }
+    pump();
+  });
+
+  // ---------- drawing ----------
+  const REASONS = {
+    too_big: "The size limit for this request has been reached.",
+    bad_path: "This file’s name can’t be sent. Rename it and add it again.",
+    network: "The connection kept dropping. Check your internet, then retry.",
+    expired: "The link expired before this was sent.",
+    gone: "The link was closed before this was sent.",
+  };
+  const retryable = (i) => !stopped && i.reason !== "too_big" && i.reason !== "bad_path";
+
+  function makeRow(item) {
+    const li = document.createElement("li"); li.className = "file urow";
+    const name = document.createElement("span"); name.className = "fname";
+    const cut = item.path.lastIndexOf("/");
+    if (cut >= 0) { const d = document.createElement("span"); d.className = "dir"; d.textContent = item.path.slice(0, cut + 1); name.append(d); }
+    name.append(document.createTextNode(item.path.slice(cut + 1)));
+    const size = document.createElement("span"); size.className = "fsize"; size.textContent = human(item.size);
+    const st = document.createElement("span"); st.className = "file-status";
+    const text = document.createElement("span");
+    const retry = document.createElement("button"); retry.type = "button"; retry.className = "linkbtn"; retry.textContent = "Retry"; retry.hidden = true;
+    retry.addEventListener("click", () => { if (item.state === "failed" && retryable(item)) { item.state = "waiting"; item.restarted = false; pump(); } });
+    st.append(text, retry);
+    li.append(name, size, st);
+    item.row = { li, text, retry, shown: "" };
+    return li;
+  }
+  function statusOf(item) {
+    switch (item.state) {
+      case "waiting": return "Waiting";
+      case "done": return "Sent";
+      case "already": return "Already sent";
+      case "failed": return "Couldn’t send. " + (REASONS[item.reason] || "Something went wrong with this file. Try again.");
+      default: {
+        if (!item.size) return "Sending";
+        let got = item.done; for (const v of item.inflight.values()) got += v;
+        return `${Math.min(99, Math.floor((got / item.size) * 100))}%`;
+      }
+    }
+  }
+
+  let samples = [], tickQueued = false;
+  function tick() { if (tickQueued) return; tickQueued = true; setTimeout(() => { tickQueued = false; render(); }, 200); }
+
+  function render() {
+    if (!request) return;
+    const list = $("files");
+    // rows
+    const shown = items.slice(0, ROW_CAP);
+    for (const item of shown) {
+      if (!item.row) list.append(makeRow(item));
+      const s = statusOf(item), key = item.state + "|" + s;
+      if (item.row.shown !== key) {
+        item.row.shown = key;
+        item.row.text.textContent = s;
+        item.row.li.className = "file urow " + item.state;
+        item.row.retry.hidden = !(item.state === "failed" && retryable(item));
+        item.row.retry.setAttribute("aria-label", `Retry ${item.path}`);
+      }
+    }
+    list.hidden = !items.length;
+    list.classList.toggle("scroll", items.length > 6);
+    if (items.length > 6) list.tabIndex = 0; else list.removeAttribute("tabindex");
+    const extra = items.length - shown.length;
+    $("more-line").hidden = extra <= 0;
+    if (extra > 0) $("more-line").textContent = `and ${plural(extra, "more file")} in the queue`;
+
+    // totals
+    const counted = items.filter((i) => i.state !== "already");
+    let total = 0, sent = 0;
+    for (const i of counted) {
+      total += i.size;
+      if (i.state === "done") sent += i.size;
+      else if (i.state === "uploading") { sent += i.done; for (const v of i.inflight.values()) sent += v; }
+    }
+    const active = busy();
+    const failed = items.filter((i) => i.state === "failed");
+    const nDone = items.filter((i) => i.state === "done").length;
+
+    $("progress").hidden = !active;
+    if (active) {
+      const now = performance.now();
+      samples.push([now, sent]);
+      while (samples.length > 2 && now - samples[0][0] > 10000) samples.shift();
+      const [t0, b0] = samples[0];
+      const rate = now - t0 > 800 ? Math.max(0, (sent - b0) / ((now - t0) / 1000)) : 0;
+      const pct = total ? Math.min(100, (sent / total) * 100) : 0;
+      $("p-fill").style.transform = `scaleX(${pct / 100})`;
+      $("p-bar").setAttribute("aria-valuenow", String(Math.floor(pct)));
+      const left = paused ? "" : timeLeft(rate > 0 ? (total - sent) / rate : Infinity);
+      const queue = items.filter((i) => i.state === "waiting" || i.state === "uploading").length;
+      $("p-line").textContent = paused
+        ? `Paused · ${human(sent)} of ${human(total)}`
+        : [`${human(sent)} of ${human(total)}`, rate > 0 ? `${((rate * 8) / 1e6).toFixed(rate * 8 < 1e7 ? 1 : 0)} Mbps` : "", left, queue > 1 ? `${queue} files to go` : ""].filter(Boolean).join(" · ");
+      $("p-pause").textContent = paused ? "Resume" : "Pause";
+    } else { samples = []; }
+
+    // the drop zone shrinks once there is a queue
+    $("drop").classList.toggle("compact", items.length > 0);
+    $("drop").hidden = !!stopped;
+    $("drop-title").textContent = items.length ? "Add more files or folders" : (COARSE ? "Choose the files to send" : "Drop files or folders here");
+
+    // done / fatal / notice
+    const finished = !active && !stopped && nDone > 0;
+    $("done").hidden = !finished;
+    if (finished) {
+      $("done-title").textContent = failed.length ? `${plural(nDone, "file")} sent to Laddybuck` : `All done: ${plural(nDone, "file")} sent to Laddybuck`;
+      $("done-text").textContent = failed.length ? "" : "You can close this tab, or add more below.";
+    }
+    $("fatal").textContent = stopped === "expired"
+      ? "This upload link expired while you were sending. Ask Laddybuck for a new link to send the rest."
+      : stopped ? "This upload link was closed while you were sending. Ask Laddybuck for a new link to send the rest." : "";
+
+    const notes = [];
+    const canRetry = failed.filter(retryable).length;
+    if (failed.length && !stopped) notes.push(`${plural(failed.length, "file")} couldn’t be sent.`);
+    if (skippedHidden) notes.push(`${plural(skippedHidden, "hidden file")} ${skippedHidden === 1 ? "was" : "were"} skipped.`);
+    if (skippedBad) notes.push(`${plural(skippedBad, "file")} with a name that can’t be sent ${skippedBad === 1 ? "was" : "were"} skipped.`);
+    $("notice").hidden = !notes.length;
+    $("notice-text").textContent = notes.join(" ");
+    $("retry-all").hidden = !(canRetry > 1 || (canRetry === 1 && items.length > ROW_CAP));
+    $("retry-all").textContent = canRetry > 1 ? `Retry ${canRetry} files` : "Retry";
+  }
+  const COARSE = window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches;
+  setInterval(() => { if (busy()) render(); }, 1000);
+
+  // ---------- choosing and dropping ----------
+  $("pick-files").addEventListener("click", () => $("in-files").click());
+  $("pick-folder").addEventListener("click", () => $("in-folder").click());
+  for (const id of ["in-files", "in-folder"]) {
+    $(id).addEventListener("change", (e) => {
+      addFiles([...e.target.files].map((f) => ({ file: f, path: f.webkitRelativePath || f.name })));
+      e.target.value = "";
+    });
+  }
+
+  const readAll = (reader) => new Promise((resolve, reject) => {
+    const all = [];
+    const next = () => reader.readEntries((batch) => { if (!batch.length) return resolve(all); all.push(...batch); next(); }, reject);  // readEntries hands back batches
+    next();
+  });
+  async function walk(entry, out) {
+    if (entry.isFile) {
+      const file = await new Promise((res, rej) => entry.file(res, rej));
+      out.push({ file, path: entry.fullPath.replace(/^\/+/, "") || file.name });
+    } else if (entry.isDirectory) {
+      for (const child of await readAll(entry.createReader())) await walk(child, out);
+    }
+  }
+  async function dropped(dt) {
+    const entries = [], loose = [];
+    for (const it of dt.items || []) {                       // entries must be taken before the first await
+      if (it.kind !== "file") continue;
+      const en = it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
+      if (en) entries.push(en); else { const f = it.getAsFile(); if (f) loose.push({ file: f, path: f.name }); }
+    }
+    if (!entries.length && !loose.length) for (const f of dt.files || []) loose.push({ file: f, path: f.name });
+    const out = [...loose];
+    for (const en of entries) { try { await walk(en, out); } catch { skippedBad++; } }
+    addFiles(out);
+  }
+  let depth = 0;
+  const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+  window.addEventListener("dragenter", (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; $("drop").classList.add("over"); });
+  window.addEventListener("dragover", (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = request && !stopped && !$("s-ready").hidden ? "copy" : "none"; });
+  window.addEventListener("dragleave", (e) => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) $("drop").classList.remove("over"); });
+  window.addEventListener("drop", (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); depth = 0; $("drop").classList.remove("over");
+    if (request && !stopped && !$("s-ready").hidden) dropped(e.dataTransfer);
+  });
+
+  // leaving mid-upload loses nothing already sent, but stops the rest
+  window.addEventListener("beforeunload", (e) => { if (busy()) { e.preventDefault(); e.returnValue = ""; } });
+
+  if (DEV) window.__lbx = { add: addFiles, items: () => items.map((i) => ({ path: i.path, state: i.state, reason: i.reason, done: i.done })), busy };
+
+  load();
+})();
+</script>
+</body>
+</html>
